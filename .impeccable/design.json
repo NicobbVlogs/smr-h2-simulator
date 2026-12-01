@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T03:02:00Z",
+  "title": "Design System: Carta Sinóptica de Masa y Energía — Planta H₂ (SMR)",
+  "extensions": {
+    "colorMeta": {
+      "indigo-shell": {
+        "role": "primary",
+        "displayName": "Indigo Shell",
+        "canonical": "#1a2340",
+        "tonalRamp": ["#0b1020", "#131b33", "#1a2340", "#243054", "#364572", "#5a6884", "#9eb0c7", "#e9eff5"]
+      },
+      "vermilion-heat": {
+        "role": "primary",
+        "displayName": "Vermilion Heat",
+        "canonical": "#c23822",
+        "tonalRamp": ["#5a1409", "#7d1d0e", "#992614", "#a62c19", "#c23822", "#df6550", "#f4a89a", "#fdece9"]
+      },
+      "cobalt-cool": {
+        "role": "secondary",
+        "displayName": "Cobalt Cool",
+        "canonical": "#1d4ed8",
+        "tonalRamp": ["#11245c", "#173382", "#1e3a8a", "#1d4ed8", "#3b6be6", "#769af0", "#b6cbf8", "#e8f0fe"]
+      },
+      "emerald-hydrogen": {
+        "role": "secondary",
+        "displayName": "Emerald Hydrogen",
+        "canonical": "#0d7a65",
+        "tonalRamp": ["#05362c", "#074f41", "#0a6554", "#0d7a65", "#249982", "#59b9a6", "#a2dbd0", "#e5f5f1"]
+      },
+      "cyan-steam": {
+        "role": "tertiary",
+        "displayName": "Cyan Steam",
+        "canonical": "#0e7490",
+        "tonalRamp": ["#073442", "#094b5e", "#0c6078", "#0e7490", "#2692b0", "#63b4cb", "#a9d9e6", "#e6f5f9"]
+      },
+      "amber-syngas": {
+        "role": "tertiary",
+        "displayName": "Amber Syngas",
+        "canonical": "#b45309",
+        "tonalRamp": ["#4c2103", "#6d3105", "#92400e", "#b45309", "#d47626", "#e59f5c", "#f4cc9e", "#fef3e2"]
+      },
+      "violet-fuel": {
+        "role": "tertiary",
+        "displayName": "Violet Fuel",
+        "canonical": "#6d28d9",
+        "tonalRamp": ["#2d0f61", "#441791", "#581fb8", "#6d28d9", "#8b52e5", "#b089ee", "#d5bff7", "#f2ecfe"]
+      },
+      "daylight-canvas": {
+        "role": "neutral",
+        "displayName": "Daylight Canvas",
+        "canonical": "#f2f5f8",
+        "tonalRamp": ["#1a2340", "#3f4d6b", "#5a6884", "#8a99b2", "#b8c6dc", "#d3dde8", "#e9eff5", "#f2f5f8"]
+      }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Equipment and stream drawer headings." },
+      "headline": { "displayName": "Headline", "purpose": "Header wordmark and modal section titles." },
+      "body": { "displayName": "Body", "purpose": "Physical process descriptions, catalysts, and citations." },
+      "label": { "displayName": "Label", "purpose": "KPI tags, drafting zone headers, and table column heads." },
+      "numeric": { "displayName": "Numeric", "purpose": "Tabular measurements: kmol/h, MW, °C, bar, and % closure." }
+    },
+    "shadows": [
+      { "name": "drawer-right", "value": "-8px 0 28px -12px rgba(26, 35, 64, 0.22)", "purpose": "Docked right inspector drawer depth over PFD." },
+      { "name": "drawer-left", "value": "8px 0 28px -12px rgba(26, 35, 64, 0.22)", "purpose": "Docked left variables drawer depth over PFD." },
+      { "name": "modal", "value": "0 20px 50px -16px rgba(26, 35, 64, 0.35)", "purpose": "Global analytics overlay dialog elevation." },
+      { "name": "plate-hover", "value": "0 5px 8px rgba(26, 35, 64, 0.22)", "purpose": "Interactive SVG equipment and stream plate hover/active drop." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Responsive drawer padding, bar fills, and hover transitions." },
+      { "name": "dur-fast", "value": "140ms", "purpose": "Button hover, focus ring, and thumb interaction." },
+      { "name": "dur-base", "value": "200ms", "purpose": "Spotlight opacity dimming and layout shift." },
+      { "name": "pipe-flow", "value": "1.4s linear infinite", "purpose": "Directional process flow ticks (halted under prefers-reduced-motion)." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button (Excel)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast vermilion export action in the indigo shell header.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/></svg><span>Excel</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; background: var(--heat-primary, #c23822); color: #ffffff; border: none; border-radius: 0; font-family: Archivo, system-ui, sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 140ms cubic-bezier(0.22,1,0.36,1); } .ds-btn-primary:hover { background: var(--heat-hover, #a62c19); } .ds-btn-primary:focus-visible { outline: 2px solid #c23822; outline-offset: 2px; }"
+    },
+    {
+      "name": "Shell Secondary Button",
+      "kind": "button",
+      "refersTo": "button-shell",
+      "description": "Squared border toggle button for Variables and Análisis inside the indigo top bar.",
+      "html": "<button class=\"ds-btn-shell\" type=\"button\">Variables</button>",
+      "css": ".ds-btn-shell { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; background: var(--bg-shell-elevated, #243054); color: #ffffff; border: 1px solid var(--bg-shell-border, #364572); border-radius: 0; font-family: Archivo, system-ui, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color 140ms, background 140ms, color 140ms; } .ds-btn-shell:hover { border-color: rgba(255,255,255,0.75); } .ds-btn-shell:active, .ds-btn-shell[aria-pressed='true'] { background: #ffffff; color: var(--bg-shell, #1a2340); border-color: #ffffff; } .ds-btn-shell:focus-visible { outline: 2px solid #c23822; outline-offset: 2px; }"
+    },
+    {
+      "name": "Atomic Closure Badge",
+      "kind": "chip",
+      "refersTo": "badge-atomic-ok",
+      "description": "Flat high-contrast emerald confirmation badge proving 100% C·H·O·N mass conservation.",
+      "html": "<button class=\"ds-badge-ok\" type=\"button\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><polyline points=\"20 6 9 17 4 12\"/></svg><span>C·H·O·N 100%</span></button>",
+      "css": ".ds-badge-ok { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; background: var(--h2-primary, #0d7a65); color: #ffffff; border: none; border-radius: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; cursor: pointer; transition: filter 140ms; } .ds-badge-ok:hover { filter: brightness(1.1); } .ds-badge-ok:focus-visible { outline: 2px solid #c23822; outline-offset: 2px; }"
+    },
+    {
+      "name": "Synoptic Equipment Plate",
+      "kind": "card",
+      "refersTo": "plate-equipment",
+      "description": "Interactive PFD equipment card embedding solid header, live conversion metric, and proportional MW thermal bar.",
+      "html": "<div class=\"ds-equip-plate\" tabindex=\"0\"><div class=\"ds-equip-head\"><span>R-101</span><span>850°C</span></div><div class=\"ds-equip-body\"><div class=\"ds-equip-name\">Reformador Ni</div><div class=\"ds-equip-metric\">CH₄ 73.6%</div><div class=\"ds-equip-bar\"><span style=\"width:54%\"></span></div><div class=\"ds-equip-foot\"><span>+5.85 MW</span><small>Endotérm.</small></div></div></div>",
+      "css": ".ds-equip-plate { width: 174px; background: #ffffff; border: 2.5px solid var(--heat-primary, #c23822); border-radius: 2px; font-family: Archivo, system-ui, sans-serif; cursor: pointer; transition: box-shadow 140ms; } .ds-equip-plate:hover, .ds-equip-plate:focus-visible { box-shadow: 0 5px 10px rgba(26,35,64,0.22); outline: none; } .ds-equip-head { display: flex; justify-content: space-between; padding: 5px 9px; background: var(--heat-primary, #c23822); color: #ffffff; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700; } .ds-equip-body { padding: 8px 9px 9px; } .ds-equip-name { font-size: 14px; font-weight: 700; color: var(--ink-primary, #1a2340); } .ds-equip-metric { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--heat-ink, #992614); } .ds-equip-bar { margin-top: 10px; height: 7px; background: var(--bg-plate-subtle, #e9eff5); } .ds-equip-bar span { display: block; height: 100%; background: var(--heat-primary, #c23822); } .ds-equip-foot { margin-top: 5px; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700; color: var(--heat-ink, #992614); } .ds-equip-foot small { font-family: Archivo, sans-serif; font-weight: 600; color: var(--ink-muted, #5a6884); }"
+    },
+    {
+      "name": "Synoptic Range Slider",
+      "kind": "input",
+      "refersTo": "synoptic-range",
+      "description": "Squared mechanical-detent process parameter slider themed by subsystem polarity.",
+      "html": "<div class=\"ds-slider-wrap\"><div class=\"ds-slider-lbl\"><span>Temperatura de salida</span><strong>850 °C</strong></div><input class=\"ds-range\" type=\"range\" min=\"700\" max=\"950\" value=\"850\" /></div>",
+      "css": ".ds-slider-wrap { width: 280px; font-family: Archivo, system-ui, sans-serif; } .ds-slider-lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--ink-primary, #1a2340); margin-bottom: 6px; } .ds-slider-lbl strong { font-family: 'JetBrains Mono', monospace; color: var(--heat-ink, #992614); } .ds-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: var(--border-subtle, #d3dde8); border-radius: 0; cursor: pointer; } .ds-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 18px; background: var(--heat-primary, #c23822); border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(26,35,64,0.35); cursor: pointer; } .ds-range:focus-visible { outline: 2px solid #c23822; outline-offset: 2px; }"
+    },
+    {
+      "name": "Thermal Rail Stage Cell",
+      "kind": "nav",
+      "refersTo": "thermal-rail-cell",
+      "description": "Bidirectional bottom-rail thermal cell that focuses its equipment unit on click.",
+      "html": "<button class=\"ds-rail-cell\" type=\"button\"><div class=\"ds-rail-top\"><span>WHB + Inter-Shift</span><i class=\"ds-dot-cool\"></i></div><div class=\"ds-rail-val\">−3.96 MW</div><div class=\"ds-rail-bar\"><span style=\"width:37%\"></span></div></button>",
+      "css": ".ds-rail-cell { display: flex; flex-direction: column; justify-content: center; width: 170px; height: 66px; padding: 8px 12px; background: #ffffff; border: 1px solid var(--border-subtle, #d3dde8); border-radius: 0; text-align: left; font-family: Archivo, system-ui, sans-serif; cursor: pointer; transition: background 140ms; } .ds-rail-cell:hover { background: var(--bg-plate-subtle, #e9eff5); } .ds-rail-cell:focus-visible { outline: 2px solid #c23822; outline-offset: -2px; } .ds-rail-top { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 600; color: var(--ink-muted, #5a6884); } .ds-dot-cool { width: 8px; height: 8px; background: var(--cool-primary, #1d4ed8); display: inline-block; } .ds-rail-val { margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--cool-ink, #1e3a8a); } .ds-rail-bar { margin-top: 4px; height: 4px; background: var(--bg-plate-subtle, #e9eff5); } .ds-rail-bar span { display: block; height: 100%; background: var(--cool-primary, #1d4ed8); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La Carta Sinóptica de Masa y Energía",
+    "overview": "Este sistema de diseño está concebido para un simulador de ingeniería química operado con frecuencia en proyectores de aula, pantallas compartidas y sesiones de estudio técnico. En lugar de una plantilla SaaS neutra con tarjetas flotantes y desenfoques decorativos —o de un tablero SCADA oscuro de bajo contraste bajo luz ambiental—, adopta la precisión diurna de una carta técnica de proceso: una cabecera estructural en índigo profundo (#1a2340) sostiene la lectura global, un lienzo gris-azulado claro (#f2f5f8) enmarca el PFD como protagonista absoluto, y un riel térmico inferior acoplado conecta de forma bidireccional las cargas energéticas (MW) con cada unidad del proceso.",
+    "keyCharacteristics": [
+      "Contraste diurno de proyección (≥5.3:1 en todos los encabezados activos sobre color sólido y >12:1 en tinta primaria sobre placa blanca).",
+      "Codificación cuantitativa directa: grosor de tubería proporcional al flujo molar y barras de deber térmico (MW) integradas en el diagrama.",
+      "Geometría ortogonal de plano técnico (0px en controles y estructura; 2px máximo en placas SVG del PFD), sin vidrio borroso ni sombras blandas gratuitas.",
+      "Divulgación progresiva acoplada a los bordes del lienzo (controles globales a la izquierda, inspector contextual de equipo o corriente a la derecha, perfil térmico vivo en la base)."
+    ],
+    "rules": [
+      {
+        "name": "The Physical Meaning Rule",
+        "body": "Ningún color cromático se usa como decoración genérica: bermellón significa calor/carga endotérmica o acción principal; cobalto significa enfriamiento/recuperación o gas de proceso; esmeralda significa H₂ puro o verificación atómica; violeta significa combustible reciclado/trim.",
+        "section": "colors"
+      },
+      {
+        "name": "The Projector Contrast Rule",
+        "body": "Toda superficie de acento que porte texto blanco (11px–12px) mantiene contraste ≥4.5:1 con texto al 100% de opacidad (#ffffff), evitando tonos pastel o textos grises sobre fondo oscuro.",
+        "section": "colors"
+      },
+      {
+        "name": "The Typographic Sign Rule",
+        "body": "Todo deber térmico negativo (enfriamiento o recuperación de calor) utiliza el signo menos tipográfico − (U+2212), nunca guion ASCII -, y todo deber positivo relevante lleva + explícito.",
+        "section": "typography"
+      },
+      {
+        "name": "The Chemical Formula Rule",
+        "body": "Las especies químicas visibles para el usuario usan subíndices reales (CH₄, C₂H₆, C₃H₈, H₂O, CO₂, H₂, N₂), reservando identificadores planos únicamente para código interno y encabezados de exportación CSV/Excel.",
+        "section": "typography"
+      },
+      {
+        "name": "The Structural Edge Rule",
+        "body": "La separación entre regiones activas se declara con bordes sólidos de 2px en #1a2340 y superficies opacas; el desenfoque de fondo está prohibido en toda la aplicación.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do mantener contraste ≥4.5:1 en todo texto sobre acentos sólidos (usar #c23822 para bermellón con texto blanco y #ffffff al 100% en encabezados de placas).",
+      "Do usar JetBrains Mono con tabular-nums y signo menos tipográfico − (U+2212) en toda cifra de flujo, temperatura, presión, conversión o deber térmico.",
+      "Do vincular de forma bidireccional cualquier tabla o riel térmico con el foco en el PFD para que el docente pueda señalar una etapa desde cualquier vista.",
+      "Do ocultar por defecto filas en cero dentro de los balances por equipo (con conmutador Ver todas (8)) para no sobrecargar la proyección."
+    ],
+    "donts": [
+      "Don't introducir tarjetas flotantes redondeadas (rounded-2xl), desenfoques de vidrio (backdrop-blur), sombras difusas en reposo ni halos de color sin desplazamiento (0 0 0 4px).",
+      "Don't colocar kickers o textos eyebrow por encima de encabezados ni bordes coloreados en un solo costado de cajas redondeadas.",
+      "Don't ocultar los 5 KPIs globales en proyectores de 1024px–1279px ni envolver el riel térmico en múltiples filas dentro de una altura fija.",
+      "Don't usar colores cromáticos como decoración arbitraria fuera del código físico del proceso SMR."
+    ]
+  }
+}

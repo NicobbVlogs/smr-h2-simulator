@@ -1,0 +1,161 @@
+@import 'tailwindcss';
+@import 'katex/dist/katex.min.css';
+@import './lib/styles/tokens.css';
+
+@theme {
+	--font-sans: 'Archivo', 'Segoe UI', system-ui, -apple-system, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+@layer base {
+	html,
+	body {
+		height: 100%;
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		background-color: var(--bg-canvas);
+		color: var(--ink-primary);
+		font-family: var(--font-sans);
+		caret-color: var(--heat-primary);
+		text-underline-offset: 3px;
+	}
+
+	::selection {
+		background-color: var(--bg-shell);
+		color: var(--ink-on-shell);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--heat-primary);
+		outline-offset: 2px;
+	}
+}
+
+/* Custom architectural range inputs matching Carta Sinóptica */
+input[type='range'].synoptic-range {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 100%;
+	height: 6px;
+	background: var(--border-subtle);
+	border-radius: 0;
+	cursor: pointer;
+}
+
+input[type='range'].synoptic-range::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 14px;
+	height: 18px;
+	background: var(--range-accent, var(--bg-shell));
+	border: 2px solid var(--bg-plate);
+	box-shadow: 0 1px 4px rgba(26, 35, 64, 0.35);
+	cursor: pointer;
+	transition: transform var(--dur-fast) var(--ease-out-expo);
+}
+
+input[type='range'].synoptic-range::-webkit-slider-thumb:hover {
+	transform: scale(1.1);
+}
+
+input[type='range'].synoptic-range::-moz-range-thumb {
+	width: 14px;
+	height: 18px;
+	border-radius: 0;
+	background: var(--range-accent, var(--bg-shell));
+	border: 2px solid var(--bg-plate);
+	box-shadow: 0 1px 4px rgba(26, 35, 64, 0.35);
+	cursor: pointer;
+}
+
+/* Tabular numbers utility */
+.num {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Interactive SVG plate hover & focus feedback */
+.pfd-plate {
+	transition: opacity var(--dur-base) var(--ease-out-expo),
+		filter var(--dur-fast) var(--ease-out-expo);
+}
+.pfd-plate:hover,
+.pfd-plate:focus-visible {
+	filter: drop-shadow(0 5px 8px rgba(26, 35, 64, 0.22));
+	outline: none;
+}
+.pfd-plate:hover .plate-frame,
+.pfd-plate:focus-visible .plate-frame {
+	stroke: var(--heat-primary);
+}
+
+/* Purposeful directional flow animation */
+@keyframes flow-dash {
+	from {
+		stroke-dashoffset: 32;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes heat-rise {
+	from {
+		stroke-dashoffset: 22;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+.pipe-flow {
+	animation: flow-dash 1.4s linear infinite;
+}
+
+.pipe-flow-slow {
+	animation: flow-dash 2.1s linear infinite;
+}
+
+.heat-flow {
+	animation: heat-rise 0.95s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pipe-flow,
+	.pipe-flow-slow,
+	.heat-flow {
+		animation: none;
+	}
+}
+
+/* Themed scrollbars */
+.synoptic-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: var(--border-medium) transparent;
+}
+.synoptic-scroll::-webkit-scrollbar {
+	width: 7px;
+	height: 7px;
+}
+.synoptic-scroll::-webkit-scrollbar-track {
+	background: var(--bg-plate-subtle);
+}
+.synoptic-scroll::-webkit-scrollbar-thumb {
+	background: var(--border-medium);
+}
+.synoptic-scroll::-webkit-scrollbar-thumb:hover {
+	background: var(--ink-secondary);
+}
+
+/* KaTeX equation fit inside docked drawers */
+.katex-display {
+	margin: 0.45rem 0 !important;
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding-bottom: 3px;
+}
+
+aside .katex {
+	font-size: 0.88em;
+}
