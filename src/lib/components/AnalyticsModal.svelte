@@ -67,7 +67,7 @@
 	aria-modal="true"
 	aria-label="Análisis global de planta"
 	tabindex="-1"
-	class="fixed inset-0 z-40 flex items-center justify-center bg-[#1a2340]/45 p-3 sm:p-6"
+	class="fixed inset-0 z-40 flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 sm:p-6"
 	onclick={(e) => e.target === e.currentTarget && onClose()}
 	onkeydown={(e) => e.key === 'Escape' && onClose()}
 >
@@ -174,7 +174,7 @@
 								{/each}
 							</tr>
 						</thead>
-						<tbody class="divide-y divide-[var(--border-subtle)] bg-white">
+						<tbody class="divide-y divide-[var(--border-subtle)] bg-[var(--bg-plate)]">
 							{#each MAIN_STREAM_ORDER as sid}
 								{@const s = sim.streams[sid]}
 								<tr
@@ -239,14 +239,14 @@
 										<th class="px-3.5 py-2.5 text-right font-semibold">Cierre</th>
 									</tr>
 								</thead>
-								<tbody class="divide-y divide-[var(--border-subtle)] bg-white">
+								<tbody class="divide-y divide-[var(--border-subtle)] bg-[var(--bg-plate)]">
 									{#each sim.atomicAudit as row}
 										<tr>
 											<td class="px-3.5 py-2 font-bold text-[var(--ink-primary)]">{row.element}</td>
 											<td class="num px-3.5 py-2 text-right text-[var(--ink-primary)]">{row.inAtoms.toFixed(4)}</td>
 											<td class="num px-3.5 py-2 text-right text-[var(--ink-primary)]">{row.outAtoms.toFixed(4)}</td>
-											<td class="num px-3.5 py-2 text-right text-[var(--h2-primary)]">{row.diff.toExponential(2)}</td>
-											<td class="num px-3.5 py-2 text-right font-bold text-[var(--h2-primary)]">
+											<td class="num px-3.5 py-2 text-right text-[var(--h2-ink)]">{row.diff.toExponential(2)}</td>
+											<td class="num px-3.5 py-2 text-right font-bold text-[var(--h2-ink)]">
 												{row.closurePct.toFixed(4)}%
 											</td>
 										</tr>
@@ -269,7 +269,7 @@
 										<th class="px-3.5 py-2.5 font-semibold">Servicio</th>
 									</tr>
 								</thead>
-								<tbody class="divide-y divide-[var(--border-subtle)] bg-white">
+								<tbody class="divide-y divide-[var(--border-subtle)] bg-[var(--bg-plate)]">
 									{#each energyRows as row, i}
 										<tr
 											onclick={() => {
@@ -335,14 +335,14 @@
 										<th class="px-3 py-2 text-right font-semibold">D</th>
 									</tr>
 								</thead>
-								<tbody class="divide-y divide-[var(--border-subtle)] bg-white">
+								<tbody class="divide-y divide-[var(--border-subtle)] bg-[var(--bg-plate)]">
 									{#each SPECIES as sp}
 										{@const spec = THERMO_DB[sp]}
 										<tr>
 											<td class="px-3 py-2 font-bold text-[var(--ink-primary)]">{SPECIES_LABEL[sp]}</td>
 											<td class="num px-3 py-2 text-right text-[var(--ink-primary)]">{spec.MW.toFixed(2)}</td>
 											<td class="num px-3 py-2 text-right text-[var(--ink-primary)]">{spec.dHf_298.toFixed(2)}</td>
-											<td class="num px-3 py-2 text-right font-bold text-[var(--h2-primary)]">
+											<td class="num px-3 py-2 text-right font-bold text-[var(--h2-ink)]">
 												{LHV_MOLAR[sp] > 0 ? LHV_MOLAR[sp].toFixed(1) : '—'}
 											</td>
 											<td class="num px-3 py-2 text-right text-[var(--ink-secondary)]">{spec.Cp[0]}</td>

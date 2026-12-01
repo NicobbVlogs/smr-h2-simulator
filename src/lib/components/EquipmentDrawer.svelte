@@ -121,7 +121,7 @@
 				>
 					{doc.code}
 				</span>
-				<div class="flex items-center border border-[var(--border-medium)] bg-white">
+				<div class="flex items-center border border-[var(--border-medium)] bg-[var(--bg-plate)]">
 					<button
 						type="button"
 						onclick={() => onSelectEquipment(prevEq)}
@@ -144,7 +144,7 @@
 			<button
 				type="button"
 				onclick={onClose}
-				class="p-1 text-[var(--ink-secondary)] transition hover:bg-white hover:text-[var(--ink-primary)]"
+				class="p-1 text-[var(--ink-secondary)] transition hover:bg-[var(--bg-plate)] hover:text-[var(--ink-primary)]"
 				title="Cerrar inspector (Esc)"
 			>
 				<X class="h-4 w-4" />
@@ -213,7 +213,7 @@
 						<div>
 							<div class="flex justify-between text-xs">
 								<label for="eq-sc" class="font-semibold text-[var(--ink-primary)]">Relación vapor/carbono (S/C)</label>
-								<span class="num font-bold text-[var(--steam-primary)]">{params.SC.toFixed(2)}</span>
+								<span class="num font-bold text-[var(--steam-ink)]">{params.SC.toFixed(2)}</span>
 							</div>
 							<input
 								id="eq-sc"
@@ -224,7 +224,7 @@
 								value={params.SC}
 								oninput={(e) => onUpdateParam('SC', Number(e.currentTarget.value))}
 								class="synoptic-range mt-2"
-								style="--range-accent: var(--steam-primary)"
+								style="--range-accent: var(--pipe-steam)"
 							/>
 						</div>
 					{:else if equipmentId === 'R-101'}
@@ -242,7 +242,7 @@
 								value={params.T_SMR}
 								oninput={(e) => onUpdateParam('T_SMR', Number(e.currentTarget.value))}
 								class="synoptic-range mt-1.5"
-								style="--range-accent: var(--heat-primary)"
+								style="--range-accent: var(--pipe-heat)"
 							/>
 						</div>
 						<div>
@@ -259,7 +259,7 @@
 								value={params.P_SMR}
 								oninput={(e) => onUpdateParam('P_SMR', Number(e.currentTarget.value))}
 								class="synoptic-range mt-1.5"
-								style="--range-accent: var(--heat-primary)"
+								style="--range-accent: var(--pipe-heat)"
 							/>
 						</div>
 						<div>
@@ -282,7 +282,7 @@
 						<div>
 							<div class="flex justify-between text-xs">
 								<label for="eq-dthts" class="font-semibold text-[var(--ink-primary)]">Aproximación HTS (Fe-Cr)</label>
-								<span class="num font-bold text-[var(--syngas-primary)]">{params.dT_app_HTS.toFixed(0)} °C</span>
+								<span class="num font-bold text-[var(--syngas-ink)]">{params.dT_app_HTS.toFixed(0)} °C</span>
 							</div>
 							<input
 								id="eq-dthts"
@@ -293,13 +293,13 @@
 								value={params.dT_app_HTS}
 								oninput={(e) => onUpdateParam('dT_app_HTS', Number(e.currentTarget.value))}
 								class="synoptic-range mt-1.5"
-								style="--range-accent: var(--syngas-primary)"
+								style="--range-accent: var(--pipe-amber)"
 							/>
 						</div>
 						<div>
 							<div class="flex justify-between text-xs">
 								<label for="eq-dtlts" class="font-semibold text-[var(--ink-primary)]">Aproximación LTS (Cu-Zn)</label>
-								<span class="num font-bold text-[var(--syngas-primary)]">{params.dT_app_LTS.toFixed(0)} °C</span>
+								<span class="num font-bold text-[var(--syngas-ink)]">{params.dT_app_LTS.toFixed(0)} °C</span>
 							</div>
 							<input
 								id="eq-dtlts"
@@ -310,14 +310,14 @@
 								value={params.dT_app_LTS}
 								oninput={(e) => onUpdateParam('dT_app_LTS', Number(e.currentTarget.value))}
 								class="synoptic-range mt-1.5"
-								style="--range-accent: var(--syngas-primary)"
+								style="--range-accent: var(--pipe-amber)"
 							/>
 						</div>
 					{:else if equipmentId === 'PSA-101'}
 						<div>
 							<div class="flex justify-between text-xs">
 								<label for="eq-psa" class="font-semibold text-[var(--ink-primary)]">Recuperación de H₂ (η)</label>
-								<span class="num font-bold text-[var(--h2-primary)]">{(params.eta_PSA * 100).toFixed(0)}%</span>
+								<span class="num font-bold text-[var(--h2-ink)]">{(params.eta_PSA * 100).toFixed(0)}%</span>
 							</div>
 							<input
 								id="eq-psa"
@@ -328,7 +328,7 @@
 								value={params.eta_PSA}
 								oninput={(e) => onUpdateParam('eta_PSA', Number(e.currentTarget.value))}
 								class="synoptic-range mt-1.5"
-								style="--range-accent: var(--h2-primary)"
+								style="--range-accent: var(--pipe-h2)"
 							/>
 						</div>
 					{:else if equipmentId === 'F-101'}
@@ -346,7 +346,7 @@
 								value={params.eta_rad}
 								oninput={(e) => onUpdateParam('eta_rad', Number(e.currentTarget.value))}
 								class="synoptic-range mt-1.5"
-								style="--range-accent: var(--heat-primary)"
+								style="--range-accent: var(--pipe-heat)"
 							/>
 						</div>
 					{/if}
@@ -357,32 +357,32 @@
 			<div class="mb-5 grid grid-cols-2 border border-[var(--border-strong)] bg-[var(--border-subtle)] gap-px">
 				{#if equipmentId === 'HDS-101'}
 					{@const u = U['HDS-101']}
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Temperatura</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{u.T_in.toFixed(0)} → {u.T_out.toFixed(0)} °C</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Presión</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{u.P_in.toFixed(1)} → {u.P_out.toFixed(1)} bar</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Calor sensible</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--heat-ink)]">+{fmtNum(u.Q_kW, 0)} kW</div>
 						<div class="num text-[10px] text-[var(--ink-muted)]">{fmtNum(u.Q_MJ_h, 0)} MJ/h</div>
 					</div>
 					<div class="bg-[var(--h2-soft)] p-3">
-						<div class="text-[11px] font-medium text-[var(--h2-primary)]">Remoción H₂S</div>
-						<div class="num mt-0.5 text-sm font-bold text-[var(--h2-primary)]">&gt; 99.9%</div>
-						<div class="text-[10px] text-[var(--h2-primary)]">&lt; 0.1 ppmv salida</div>
+						<div class="text-[11px] font-medium text-[var(--h2-ink)]">Remoción H₂S</div>
+						<div class="num mt-0.5 text-sm font-bold text-[var(--h2-ink)]">&gt; 99.9%</div>
+						<div class="text-[10px] text-[var(--h2-ink)]">&lt; 0.1 ppmv salida</div>
 					</div>
 				{:else if equipmentId === 'E-101'}
 					{@const u = U['E-101']}
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Vapor suministrado</div>
-						<div class="num mt-0.5 text-sm font-bold text-[var(--steam-primary)]">{u.F_steam.toFixed(1)} kmol/h</div>
+						<div class="num mt-0.5 text-sm font-bold text-[var(--steam-ink)]">{u.F_steam.toFixed(1)} kmol/h</div>
 						<div class="num text-[10px] text-[var(--ink-muted)]">C hidrocarb.: {u.C_hc_S1.toFixed(1)}</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Calor transferido</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--heat-ink)]">+{(u.Q_MJ_h / 3600).toFixed(2)} MW</div>
 						<div class="num text-[10px] text-[var(--ink-muted)]">{fmtNum(u.Q_MJ_h, 0)} MJ/h</div>
@@ -394,17 +394,17 @@
 						<div class="num mt-0.5 text-base font-extrabold text-[var(--heat-ink)]">{u.conv_CH4_pct.toFixed(2)}%</div>
 						<div class="num text-[10px] text-[var(--heat-ink)]/80">Carbono total: {u.conv_C_hc_pct.toFixed(1)}%</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Calor endotérmico</div>
-						<div class="num mt-0.5 text-base font-extrabold text-[var(--heat-primary)]">+{(u.Q_MJ_h / 3600).toFixed(2)} MW</div>
+						<div class="num mt-0.5 text-base font-extrabold text-[var(--heat-ink)]">+{(u.Q_MJ_h / 3600).toFixed(2)} MW</div>
 						<div class="num text-[10px] text-[var(--ink-muted)]">{fmtNum(u.Q_MJ_h, 0)} MJ/h</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Equilibrio Kp1 / Kp2</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{u.Kp1.toFixed(1)} bar²</div>
 						<div class="num text-[10px] text-[var(--ink-muted)]">T_eq {u.T_eq_SMR_C.toFixed(0)}°C · Kp2 {u.Kp2.toFixed(3)}</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Expansión molar</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{S.S3.F_tot.toFixed(0)} → {S.S4.F_tot.toFixed(0)}</div>
 						<div class="num text-[10px] text-[var(--ink-muted)]">kmol/h (+{((S.S4.F_tot / S.S3.F_tot - 1) * 100).toFixed(1)}%)</div>
@@ -412,19 +412,19 @@
 				{:else if equipmentId === 'HTS-LTS'}
 					{@const u = U['HTS-LTS']}
 					<div class="bg-[var(--syngas-soft)] p-3">
-						<div class="text-[11px] font-semibold text-[var(--syngas-primary)]">Etapa HTS (Fe-Cr)</div>
+						<div class="text-[11px] font-semibold text-[var(--syngas-ink)]">Etapa HTS (Fe-Cr)</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">350 → {u.HTS.T_out_C.toFixed(1)} °C</div>
-						<div class="num text-[10px] text-[var(--syngas-primary)]">Conv. CO: {u.HTS.conv_CO_pct.toFixed(1)}%</div>
+						<div class="num text-[10px] text-[var(--syngas-ink)]">Conv. CO: {u.HTS.conv_CO_pct.toFixed(1)}%</div>
 					</div>
 					<div class="bg-[var(--syngas-soft)] p-3">
-						<div class="text-[11px] font-semibold text-[var(--syngas-primary)]">Etapa LTS (Cu-Zn)</div>
+						<div class="text-[11px] font-semibold text-[var(--syngas-ink)]">Etapa LTS (Cu-Zn)</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">205 → {u.LTS.T_out_C.toFixed(1)} °C</div>
-						<div class="num text-[10px] text-[var(--syngas-primary)]">Conv. CO: {u.LTS.conv_CO_pct.toFixed(1)}%</div>
+						<div class="num text-[10px] text-[var(--syngas-ink)]">Conv. CO: {u.LTS.conv_CO_pct.toFixed(1)}%</div>
 					</div>
 					<div class="bg-[var(--h2-soft)] p-3">
-						<div class="text-[11px] font-semibold text-[var(--h2-primary)]">Conversión total CO</div>
-						<div class="num mt-0.5 text-base font-extrabold text-[var(--h2-primary)]">{u.conv_CO_total_pct.toFixed(2)}%</div>
-						<div class="num text-[10px] text-[var(--h2-primary)]">CO S5: {(S.S5.y.CO * 100).toFixed(2)}% mol</div>
+						<div class="text-[11px] font-semibold text-[var(--h2-ink)]">Conversión total CO</div>
+						<div class="num mt-0.5 text-base font-extrabold text-[var(--h2-ink)]">{u.conv_CO_total_pct.toFixed(2)}%</div>
+						<div class="num text-[10px] text-[var(--h2-ink)]">CO S5: {(S.S5.y.CO * 100).toFixed(2)}% mol</div>
 					</div>
 					<div class="bg-[var(--cool-soft)] p-3">
 						<div class="text-[11px] font-semibold text-[var(--cool-ink)]">Calor recuperado</div>
@@ -434,16 +434,16 @@
 				{:else if equipmentId === 'V-101'}
 					{@const u = U['V-101']}
 					<div class="bg-[var(--steam-soft)] p-3">
-						<div class="text-[11px] font-semibold text-[var(--steam-primary)]">Agua condensada</div>
+						<div class="text-[11px] font-semibold text-[var(--steam-ink)]">Agua condensada</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{S.S6.F_tot.toFixed(1)} kmol/h</div>
-						<div class="num text-[10px] text-[var(--steam-primary)]">{u.cond_frac_pct.toFixed(1)}% del agua S5</div>
+						<div class="num text-[10px] text-[var(--steam-ink)]">{u.cond_frac_pct.toFixed(1)}% del agua S5</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Gas seco a PSA</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{S.S7.F_tot.toFixed(1)} kmol/h</div>
 						<div class="num text-[10px] text-[var(--ink-muted)]">H₂ {(S.S7.y.H2 * 100).toFixed(1)}% · H₂O {(u.y_H2O_sat * 100).toFixed(2)}%</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">P_sat H₂O (40°C)</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{u.P_sat_bar.toFixed(4)} bar</div>
 					</div>
@@ -455,14 +455,14 @@
 				{:else if equipmentId === 'PSA-101'}
 					{@const u = U['PSA-101']}
 					<div class="bg-[var(--h2-soft)] p-3">
-						<div class="text-[11px] font-semibold text-[var(--h2-primary)]">H₂ producto (99.99%)</div>
-						<div class="num mt-0.5 text-base font-extrabold text-[var(--h2-primary)]">{S.S8.F_tot.toFixed(1)} kmol/h</div>
-						<div class="num text-[10px] text-[var(--h2-primary)]">{S.S8.m_tot_kg_h.toFixed(1)} kg/h · {u.P_H2.toFixed(1)} bar</div>
+						<div class="text-[11px] font-semibold text-[var(--h2-ink)]">H₂ producto (99.99%)</div>
+						<div class="num mt-0.5 text-base font-extrabold text-[var(--h2-ink)]">{S.S8.F_tot.toFixed(1)} kmol/h</div>
+						<div class="num text-[10px] text-[var(--h2-ink)]">{S.S8.m_tot_kg_h.toFixed(1)} kg/h · {u.P_H2.toFixed(1)} bar</div>
 					</div>
 					<div class="bg-[var(--fuel-soft)] p-3">
-						<div class="text-[11px] font-semibold text-[var(--fuel-primary)]">Gas cola a horno (S9)</div>
-						<div class="num mt-0.5 text-base font-extrabold text-[var(--fuel-primary)]">{S.S9.F_tot.toFixed(1)} kmol/h</div>
-						<div class="num text-[10px] text-[var(--fuel-primary)]">LHV: {(S.S9.LHV_MJ_h / 3600).toFixed(2)} MW</div>
+						<div class="text-[11px] font-semibold text-[var(--fuel-ink)]">Gas cola a horno (S9)</div>
+						<div class="num mt-0.5 text-base font-extrabold text-[var(--fuel-ink)]">{S.S9.F_tot.toFixed(1)} kmol/h</div>
+						<div class="num text-[10px] text-[var(--fuel-ink)]">LHV: {(S.S9.LHV_MJ_h / 3600).toFixed(2)} MW</div>
 					</div>
 				{:else if equipmentId === 'F-101'}
 					{@const u = U['F-101']}
@@ -471,17 +471,17 @@
 						<div class="num mt-0.5 text-base font-extrabold text-[var(--heat-ink)]">{(u.Q_horno_MJ_h / 3600).toFixed(2)} MW</div>
 						<div class="num text-[10px] text-[var(--heat-ink)]">Cola S9 cubre {u.frac_S9_pct.toFixed(1)}%</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">GN suplementario (S10)</div>
 						<div class="num mt-0.5 text-base font-extrabold text-[var(--ink-primary)]">{S.S10.F_tot.toFixed(2)} kmol/h</div>
 						<div class="num text-[10px] text-[var(--ink-muted)]">{(u.Q_trim_MJ_h / 3600).toFixed(2)} MW LHV</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Zona convectiva</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{(u.Q_convectiva_MJ_h / 3600).toFixed(2)} MW</div>
 						<div class="text-[10px] text-[var(--ink-muted)]">Calor disponible</div>
 					</div>
-					<div class="bg-white p-3">
+					<div class="bg-[var(--bg-plate)] p-3">
 						<div class="text-[11px] font-medium text-[var(--ink-muted)]">Emisión CO₂</div>
 						<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{sim.kpis.specific_CO2_kg_per_kgH2.toFixed(2)} kg/kg</div>
 						<div class="num text-[10px] text-[var(--ink-muted)]">Aire: {(u.O2_air + u.N2_air).toFixed(0)} kmol/h</div>
@@ -490,7 +490,7 @@
 			</div>
 
 			{#if equipmentId === 'F-101' && U['F-101'].Q_exceso_S9_MJ_h > 1.0}
-				<div class="mb-4 flex items-start gap-2 border border-[var(--cool-primary)] bg-[var(--cool-soft)] p-3 text-xs text-[var(--cool-ink)]">
+				<div class="mb-4 flex items-start gap-2 border border-[var(--pipe-cobalt)] bg-[var(--cool-soft)] p-3 text-xs text-[var(--cool-ink)]">
 					<Info class="mt-0.5 h-4 w-4 shrink-0" />
 					<p>
 						El gas de cola S9 cubre el 100% del horno con un excedente de
@@ -510,7 +510,7 @@
 						<button
 							type="button"
 							onclick={() => (showAllSpecies = !showAllSpecies)}
-							class="text-[11px] font-semibold text-[var(--cool-primary)] underline transition hover:text-[var(--ink-primary)]"
+							class="text-[11px] font-semibold text-[var(--cool-ink)] underline transition hover:text-[var(--ink-primary)]"
 						>
 							{showAllSpecies ? 'Ocultar ceros' : `Ver todas (${SPECIES.length})`}
 						</button>
@@ -527,7 +527,7 @@
 								{/each}
 							</tr>
 						</thead>
-						<tbody class="divide-y divide-[var(--border-subtle)] bg-white">
+						<tbody class="divide-y divide-[var(--border-subtle)] bg-[var(--bg-plate)]">
 							{#each visibleSpecies as sp}
 								<tr class="hover:bg-[var(--bg-plate-subtle)]">
 									<td class="px-3 py-1.5 font-bold text-[var(--ink-primary)]">{SPECIES_LABEL[sp]}</td>
@@ -572,7 +572,7 @@
 									<th class="px-3 py-2 text-right font-semibold">% mol</th>
 								</tr>
 							</thead>
-							<tbody class="divide-y divide-[var(--border-subtle)] bg-white">
+							<tbody class="divide-y divide-[var(--border-subtle)] bg-[var(--bg-plate)]">
 								{#each Object.entries(flue) as [sp, val]}
 									<tr>
 										<td class="px-3 py-1.5 font-bold text-[var(--ink-primary)]">{flueLabels[sp] ?? sp}</td>
@@ -603,7 +603,7 @@
 		{:else if activeTab === 'info'}
 			<div class="space-y-4">
 				<p class="text-[13px] leading-relaxed text-[var(--ink-primary)]">{doc.summary}</p>
-				<div class="divide-y divide-[var(--border-subtle)] border border-[var(--border-strong)] bg-white">
+				<div class="divide-y divide-[var(--border-subtle)] border border-[var(--border-strong)] bg-[var(--bg-plate)]">
 					{#each doc.bullets as b}
 						<div class="p-3">
 							<div class="text-xs font-bold text-[var(--ink-primary)]">{b.label}</div>

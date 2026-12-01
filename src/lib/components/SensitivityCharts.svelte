@@ -18,11 +18,11 @@
 	} = $props();
 
 	const COLORS: Record<SensitivitySpecies, string> = {
-		H2: '#0d7a65',
-		H2O: '#0e7490',
-		CO: '#d9462f',
-		CO2: '#b45309',
-		CH4: '#6d28d9'
+		H2: 'var(--pipe-h2)',
+		H2O: 'var(--pipe-steam)',
+		CO: 'var(--pipe-heat)',
+		CO2: 'var(--pipe-amber)',
+		CH4: 'var(--pipe-fuel)'
 	};
 
 	const TRACKED: SensitivitySpecies[] = ['H2', 'H2O', 'CO', 'CO2', 'CH4'];
@@ -103,7 +103,7 @@
 
 		<div class="grid gap-3.5 {compact ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-2'}">
 			<!-- Chart 1: Temperature Sweep -->
-			<div class="border border-[var(--border-strong)] bg-white p-3">
+			<div class="border border-[var(--border-strong)] bg-[var(--bg-plate)] p-3">
 				<div class="mb-1.5 flex items-center justify-between">
 					<h4 class="text-xs font-bold text-[var(--ink-primary)]">
 						Efecto de temperatura ({params.P_SMR.toFixed(1)} bar)
@@ -134,29 +134,29 @@
 					<svg viewBox="0 0 {W} {H}" class="block w-full">
 						{#each [0, 15, 30, 45, 60] as yv}
 							{@const py = scaleYLeft(yv)}
-							<line x1={PAD.left} y1={py} x2={W - PAD.right} y2={py} stroke="#e9eff5" stroke-width="1" />
-							<text x={PAD.left - 6} y={py + 3} text-anchor="end" font-size="9" fill="#5a6884" font-family="JetBrains Mono, monospace">
+							<line x1={PAD.left} y1={py} x2={W - PAD.right} y2={py} stroke="var(--border-subtle)" stroke-width="1" />
+							<text x={PAD.left - 6} y={py + 3} text-anchor="end" font-size="9" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace">
 								{yv}
 							</text>
 						{/each}
 						{#each [0, 25, 50, 75, 100] as rv}
 							{@const py = scaleYRight(rv)}
-							<text x={W - PAD.right + 6} y={py + 3} text-anchor="start" font-size="9" fill="#1a2340" font-family="JetBrains Mono, monospace">
+							<text x={W - PAD.right + 6} y={py + 3} text-anchor="start" font-size="9" fill="var(--ink-primary)" font-family="JetBrains Mono, monospace">
 								{rv}%
 							</text>
 						{/each}
 						{#each [650, 700, 750, 800, 850, 900, 950] as xv}
 							{@const px = scaleX(xv, 650, 950)}
-							<text x={px} y={H - PAD.bottom + 14} text-anchor="middle" font-size="9" fill="#5a6884" font-family="JetBrains Mono, monospace">
+							<text x={px} y={H - PAD.bottom + 14} text-anchor="middle" font-size="9" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace">
 								{xv}
 							</text>
 						{/each}
 
-						<line x1={PAD.left} y1={PAD.top} x2={PAD.left} y2={H - PAD.bottom} stroke="#1a2340" stroke-width="1.2" />
-						<line x1={W - PAD.right} y1={PAD.top} x2={W - PAD.right} y2={H - PAD.bottom} stroke="#1a2340" stroke-width="1.2" />
-						<line x1={PAD.left} y1={H - PAD.bottom} x2={W - PAD.right} y2={H - PAD.bottom} stroke="#1a2340" stroke-width="1.2" />
+						<line x1={PAD.left} y1={PAD.top} x2={PAD.left} y2={H - PAD.bottom} stroke="var(--border-strong)" stroke-width="1.2" />
+						<line x1={W - PAD.right} y1={PAD.top} x2={W - PAD.right} y2={H - PAD.bottom} stroke="var(--border-strong)" stroke-width="1.2" />
+						<line x1={PAD.left} y1={H - PAD.bottom} x2={W - PAD.right} y2={H - PAD.bottom} stroke="var(--border-strong)" stroke-width="1.2" />
 
-						<text x={W / 2} y={H - 5} text-anchor="middle" font-size="9.5" font-weight="600" fill="#3f4d6b">
+						<text x={W / 2} y={H - 5} text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--ink-secondary)">
 							Temperatura R-101 [°C]
 						</text>
 
@@ -172,13 +172,13 @@
 						<path
 							d={makePath(sens.T_grid, sens.conv_T, 650, 950, scaleYRight)}
 							fill="none"
-							stroke="#1a2340"
+							stroke="var(--ink-primary)"
 							stroke-width="2.4"
 							stroke-dasharray="5,3"
 						/>
 
-						<line x1={currTX} y1={PAD.top} x2={currTX} y2={H - PAD.bottom} stroke="#d9462f" stroke-width="1.6" stroke-dasharray="3,2" />
-						<rect x={Math.min(W - PAD.right - 56, Math.max(PAD.left, currTX - 28))} y={PAD.top - 16} width="56" height="15" fill="#d9462f" />
+						<line x1={currTX} y1={PAD.top} x2={currTX} y2={H - PAD.bottom} stroke="var(--pipe-heat)" stroke-width="1.6" stroke-dasharray="3,2" />
+						<rect x={Math.min(W - PAD.right - 56, Math.max(PAD.left, currTX - 28))} y={PAD.top - 16} width="56" height="15" fill="var(--heat-primary)" />
 						<text
 							x={Math.min(W - PAD.right - 28, Math.max(PAD.left + 28, currTX))}
 							y={PAD.top - 5.5}
@@ -193,8 +193,8 @@
 
 						{#if hoverTIdx !== null}
 							{@const hx = scaleX(sens.T_grid[hoverTIdx], 650, 950)}
-							<line x1={hx} y1={PAD.top} x2={hx} y2={H - PAD.bottom} stroke="#9eb0c7" stroke-width="1" />
-							<circle cx={hx} cy={scaleYRight(sens.conv_T[hoverTIdx])} r="3.4" fill="#1a2340" />
+							<line x1={hx} y1={PAD.top} x2={hx} y2={H - PAD.bottom} stroke="var(--border-medium)" stroke-width="1" />
+							<circle cx={hx} cy={scaleYRight(sens.conv_T[hoverTIdx])} r="3.4" fill="var(--ink-primary)" />
 							{#each TRACKED as sp}
 								<circle cx={hx} cy={scaleYLeft(sens.data_T[sp][hoverTIdx])} r="2.8" fill={COLORS[sp]} />
 							{/each}
@@ -206,15 +206,15 @@
 					<div class="num mt-1 flex flex-wrap items-center justify-between gap-1 bg-[var(--bg-canvas)] px-2.5 py-1 text-[10px] text-[var(--ink-secondary)]">
 						<strong class="text-[var(--ink-primary)]">{sens.T_grid[hoverTIdx]}°C</strong>
 						<span>Conv <strong class="text-[var(--ink-primary)]">{sens.conv_T[hoverTIdx].toFixed(1)}%</strong></span>
-						<span class="text-[var(--h2-primary)]">H₂ {sens.data_T.H2[hoverTIdx].toFixed(1)}%</span>
+						<span class="text-[var(--h2-ink)]">H₂ {sens.data_T.H2[hoverTIdx].toFixed(1)}%</span>
 						<span class="text-[var(--heat-ink)]">CO {sens.data_T.CO[hoverTIdx].toFixed(1)}%</span>
-						<span class="text-[var(--fuel-primary)]">CH₄ {sens.data_T.CH4[hoverTIdx].toFixed(1)}%</span>
+						<span class="text-[var(--fuel-ink)]">CH₄ {sens.data_T.CH4[hoverTIdx].toFixed(1)}%</span>
 					</div>
 				{/if}
 			</div>
 
 			<!-- Chart 2: Pressure Sweep -->
-			<div class="border border-[var(--border-strong)] bg-white p-3">
+			<div class="border border-[var(--border-strong)] bg-[var(--bg-plate)] p-3">
 				<div class="mb-1.5 flex items-center justify-between">
 					<h4 class="text-xs font-bold text-[var(--ink-primary)]">
 						Efecto de presión ({params.T_SMR.toFixed(0)} °C)
@@ -245,29 +245,29 @@
 					<svg viewBox="0 0 {W} {H}" class="block w-full">
 						{#each [0, 15, 30, 45, 60] as yv}
 							{@const py = scaleYLeft(yv)}
-							<line x1={PAD.left} y1={py} x2={W - PAD.right} y2={py} stroke="#e9eff5" stroke-width="1" />
-							<text x={PAD.left - 6} y={py + 3} text-anchor="end" font-size="9" fill="#5a6884" font-family="JetBrains Mono, monospace">
+							<line x1={PAD.left} y1={py} x2={W - PAD.right} y2={py} stroke="var(--border-subtle)" stroke-width="1" />
+							<text x={PAD.left - 6} y={py + 3} text-anchor="end" font-size="9" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace">
 								{yv}
 							</text>
 						{/each}
 						{#each [0, 25, 50, 75, 100] as rv}
 							{@const py = scaleYRight(rv)}
-							<text x={W - PAD.right + 6} y={py + 3} text-anchor="start" font-size="9" fill="#1a2340" font-family="JetBrains Mono, monospace">
+							<text x={W - PAD.right + 6} y={py + 3} text-anchor="start" font-size="9" fill="var(--ink-primary)" font-family="JetBrains Mono, monospace">
 								{rv}%
 							</text>
 						{/each}
 						{#each [10, 15, 20, 25, 30, 35, 40, 45] as xv}
 							{@const px = scaleX(xv, 10, 45)}
-							<text x={px} y={H - PAD.bottom + 14} text-anchor="middle" font-size="9" fill="#5a6884" font-family="JetBrains Mono, monospace">
+							<text x={px} y={H - PAD.bottom + 14} text-anchor="middle" font-size="9" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace">
 								{xv}
 							</text>
 						{/each}
 
-						<line x1={PAD.left} y1={PAD.top} x2={PAD.left} y2={H - PAD.bottom} stroke="#1a2340" stroke-width="1.2" />
-						<line x1={W - PAD.right} y1={PAD.top} x2={W - PAD.right} y2={H - PAD.bottom} stroke="#1a2340" stroke-width="1.2" />
-						<line x1={PAD.left} y1={H - PAD.bottom} x2={W - PAD.right} y2={H - PAD.bottom} stroke="#1a2340" stroke-width="1.2" />
+						<line x1={PAD.left} y1={PAD.top} x2={PAD.left} y2={H - PAD.bottom} stroke="var(--border-strong)" stroke-width="1.2" />
+						<line x1={W - PAD.right} y1={PAD.top} x2={W - PAD.right} y2={H - PAD.bottom} stroke="var(--border-strong)" stroke-width="1.2" />
+						<line x1={PAD.left} y1={H - PAD.bottom} x2={W - PAD.right} y2={H - PAD.bottom} stroke="var(--border-strong)" stroke-width="1.2" />
 
-						<text x={W / 2} y={H - 5} text-anchor="middle" font-size="9.5" font-weight="600" fill="#3f4d6b">
+						<text x={W / 2} y={H - 5} text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--ink-secondary)">
 							Presión R-101 [bar]
 						</text>
 
@@ -283,13 +283,13 @@
 						<path
 							d={makePath(sens.P_grid, sens.conv_P, 10, 45, scaleYRight)}
 							fill="none"
-							stroke="#1a2340"
+							stroke="var(--ink-primary)"
 							stroke-width="2.4"
 							stroke-dasharray="5,3"
 						/>
 
-						<line x1={currPX} y1={PAD.top} x2={currPX} y2={H - PAD.bottom} stroke="#d9462f" stroke-width="1.6" stroke-dasharray="3,2" />
-						<rect x={Math.min(W - PAD.right - 60, Math.max(PAD.left, currPX - 30))} y={PAD.top - 16} width="60" height="15" fill="#d9462f" />
+						<line x1={currPX} y1={PAD.top} x2={currPX} y2={H - PAD.bottom} stroke="var(--pipe-heat)" stroke-width="1.6" stroke-dasharray="3,2" />
+						<rect x={Math.min(W - PAD.right - 60, Math.max(PAD.left, currPX - 30))} y={PAD.top - 16} width="60" height="15" fill="var(--heat-primary)" />
 						<text
 							x={Math.min(W - PAD.right - 30, Math.max(PAD.left + 30, currPX))}
 							y={PAD.top - 5.5}
@@ -304,8 +304,8 @@
 
 						{#if hoverPIdx !== null}
 							{@const hx = scaleX(sens.P_grid[hoverPIdx], 10, 45)}
-							<line x1={hx} y1={PAD.top} x2={hx} y2={H - PAD.bottom} stroke="#9eb0c7" stroke-width="1" />
-							<circle cx={hx} cy={scaleYRight(sens.conv_P[hoverPIdx])} r="3.4" fill="#1a2340" />
+							<line x1={hx} y1={PAD.top} x2={hx} y2={H - PAD.bottom} stroke="var(--border-medium)" stroke-width="1" />
+							<circle cx={hx} cy={scaleYRight(sens.conv_P[hoverPIdx])} r="3.4" fill="var(--ink-primary)" />
 							{#each TRACKED as sp}
 								<circle cx={hx} cy={scaleYLeft(sens.data_P[sp][hoverPIdx])} r="2.8" fill={COLORS[sp]} />
 							{/each}
@@ -317,9 +317,9 @@
 					<div class="num mt-1 flex flex-wrap items-center justify-between gap-1 bg-[var(--bg-canvas)] px-2.5 py-1 text-[10px] text-[var(--ink-secondary)]">
 						<strong class="text-[var(--ink-primary)]">{sens.P_grid[hoverPIdx]} bar</strong>
 						<span>Conv <strong class="text-[var(--ink-primary)]">{sens.conv_P[hoverPIdx].toFixed(1)}%</strong></span>
-						<span class="text-[var(--h2-primary)]">H₂ {sens.data_P.H2[hoverPIdx].toFixed(1)}%</span>
+						<span class="text-[var(--h2-ink)]">H₂ {sens.data_P.H2[hoverPIdx].toFixed(1)}%</span>
 						<span class="text-[var(--heat-ink)]">CO {sens.data_P.CO[hoverPIdx].toFixed(1)}%</span>
-						<span class="text-[var(--fuel-primary)]">CH₄ {sens.data_P.CH4[hoverPIdx].toFixed(1)}%</span>
+						<span class="text-[var(--fuel-ink)]">CH₄ {sens.data_P.CH4[hoverPIdx].toFixed(1)}%</span>
 					</div>
 				{/if}
 			</div>

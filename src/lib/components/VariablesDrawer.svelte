@@ -37,7 +37,7 @@
 			<button
 				type="button"
 				onclick={onReset}
-				class="p-1.5 text-[var(--ink-secondary)] transition hover:bg-white hover:text-[var(--ink-primary)]"
+				class="p-1.5 text-[var(--ink-secondary)] transition hover:bg-[var(--bg-plate)] hover:text-[var(--ink-primary)]"
 				title="Restablecer valores nominales"
 			>
 				<RotateCcw class="h-3.5 w-3.5" />
@@ -45,7 +45,7 @@
 			<button
 				type="button"
 				onclick={onClose}
-				class="p-1.5 text-[var(--ink-secondary)] transition hover:bg-white hover:text-[var(--ink-primary)]"
+				class="p-1.5 text-[var(--ink-secondary)] transition hover:bg-[var(--bg-plate)] hover:text-[var(--ink-primary)]"
 				title="Cerrar (Esc)"
 			>
 				<X class="h-4 w-4" />
@@ -92,7 +92,7 @@
 								const v = Number(e.currentTarget.value);
 								if (v >= 10 && v <= 5000) onUpdateParam('F_GN', v);
 							}}
-							class="num w-16 border border-[var(--border-strong)] bg-white px-1.5 py-0.5 text-right text-xs font-bold text-[var(--ink-primary)]"
+							class="num w-16 border border-[var(--border-strong)] bg-[var(--bg-plate)] px-1.5 py-0.5 text-right text-xs font-bold text-[var(--ink-primary)]"
 						/>
 						<span class="text-[10px] font-medium text-[var(--ink-muted)]">kmol/h</span>
 					</div>
@@ -112,7 +112,7 @@
 			<div title="Relación Vapor/Carbono 2.5–4.0 previene formación de coque [2]">
 				<div class="flex justify-between text-xs">
 					<label for="v-sc" class="font-semibold text-[var(--ink-primary)]">Vapor / Carbono (S/C)</label>
-					<span class="num font-bold text-[var(--steam-primary)]">{params.SC.toFixed(2)}</span>
+					<span class="num font-bold text-[var(--steam-ink)]">{params.SC.toFixed(2)}</span>
 				</div>
 				<input
 					id="v-sc"
@@ -123,7 +123,7 @@
 					value={params.SC}
 					oninput={(e) => onUpdateParam('SC', Number(e.currentTarget.value))}
 					class="synoptic-range mt-1.5"
-					style="--range-accent: var(--steam-primary)"
+					style="--range-accent: var(--pipe-steam)"
 				/>
 			</div>
 
@@ -142,7 +142,7 @@
 					value={params.T_SMR}
 					oninput={(e) => onUpdateParam('T_SMR', Number(e.currentTarget.value))}
 					class="synoptic-range mt-1.5"
-					style="--range-accent: var(--heat-primary)"
+					style="--range-accent: var(--pipe-heat)"
 				/>
 			</div>
 
@@ -161,7 +161,7 @@
 					value={params.P_SMR}
 					oninput={(e) => onUpdateParam('P_SMR', Number(e.currentTarget.value))}
 					class="synoptic-range mt-1.5"
-					style="--range-accent: var(--heat-primary)"
+					style="--range-accent: var(--pipe-heat)"
 				/>
 			</div>
 
@@ -169,7 +169,7 @@
 			<div title="Recuperación de H₂ en unidad PSA (industrial 75–92%, nominal 85%) [3, 6]">
 				<div class="flex justify-between text-xs">
 					<label for="v-psa" class="font-semibold text-[var(--ink-primary)]">Recuperación H₂ (PSA)</label>
-					<span class="num font-bold text-[var(--h2-primary)]">{(params.eta_PSA * 100).toFixed(0)}%</span>
+					<span class="num font-bold text-[var(--h2-ink)]">{(params.eta_PSA * 100).toFixed(0)}%</span>
 				</div>
 				<input
 					id="v-psa"
@@ -180,7 +180,7 @@
 					value={params.eta_PSA}
 					oninput={(e) => onUpdateParam('eta_PSA', Number(e.currentTarget.value))}
 					class="synoptic-range mt-1.5"
-					style="--range-accent: var(--h2-primary)"
+					style="--range-accent: var(--pipe-h2)"
 				/>
 			</div>
 
@@ -199,7 +199,7 @@
 					value={params.eta_rad}
 					oninput={(e) => onUpdateParam('eta_rad', Number(e.currentTarget.value))}
 					class="synoptic-range mt-1.5"
-					style="--range-accent: var(--heat-primary)"
+					style="--range-accent: var(--pipe-heat)"
 				/>
 			</div>
 		</div>
@@ -236,7 +236,7 @@
 								step={field.step}
 								value={params[field.key]}
 								oninput={(e) => onUpdateParam(field.key, Number(e.currentTarget.value))}
-								class="num w-20 border border-[var(--border-medium)] bg-white px-2 py-0.5 text-right text-xs font-semibold text-[var(--ink-primary)]"
+								class="num w-20 border border-[var(--border-medium)] bg-[var(--bg-plate)] px-2 py-0.5 text-right text-xs font-semibold text-[var(--ink-primary)]"
 							/>
 						</div>
 					{/each}
@@ -292,7 +292,7 @@
 										const v = Number(e.currentTarget.value);
 										if (v >= 0 && v <= app.max) onUpdateParam(app.key, v);
 									}}
-									class="num w-full border border-[var(--border-medium)] bg-white px-1.5 py-0.5 text-xs font-bold text-[var(--ink-primary)]"
+									class="num w-full border border-[var(--border-medium)] bg-[var(--bg-plate)] px-1.5 py-0.5 text-xs font-bold text-[var(--ink-primary)]"
 								/>
 								<span class="text-[10px] text-[var(--ink-muted)]">°C</span>
 							</div>

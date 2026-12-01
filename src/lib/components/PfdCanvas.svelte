@@ -21,19 +21,28 @@
 		onClearSelection: () => void;
 	} = $props();
 
-	// Compact high-legibility coordinate frame (1480 x 510 -> ~0.95x scale on 1440px projector!)
+	// Compact high-legibility coordinate frame (1480 x 510)
 	const VB_W = 1480;
 	const VB_H = 510;
+	const MIN_ZOOM = 0.65;
+	const MAX_ZOOM = 5.0;
 
+	let svgEl: SVGSVGElement | undefined = $state();
 	let zoom = $state(1);
-	let panX = $state(0);
-	let panY = $state(0);
+	let centerX = $state(VB_W / 2);
+	let centerY = $state(VB_H / 2);
+
+	let vbW = $derived(VB_W / zoom);
+	let vbH = $derived(VB_H / zoom);
+	let vbX = $derived(centerX - vbW / 2);
+	let vbY = $derived(centerY - vbH / 2);
+
 	let isDragging = $state(false);
 	let dragMoved = $state(false);
-	let dragStartX = 0;
-	let dragStartY = 0;
-	let panStartX = 0;
-	let panStartY = 0;
+	let dragStartClientX = 0;
+	let dragStartClientY = 0;
+	let dragStartCenterX = VB_W / 2;
+	let dragStartCenterY = VB_H / 2;
 	let showLegend = $state(false);
 	let hasInteracted = $state(false);
 
@@ -80,8 +89,8 @@
 
 	function fitToViewport() {
 		zoom = 1;
-		panX = 0;
-		panY = 0;
+		centerX = VB_W / 2;
+		centerY = VB_H / 2;
 	}
 
 	let lastLayoutKey = $state<string | null>(null);
@@ -93,24 +102,53 @@
 		lastLayoutKey = key;
 	});
 
+	function clientToSvg(clientX: number, clientY: number): { x: number; y: number } | null {
+		if (!svgEl) return null;
+		const ctm = svgEl.getScreenCTM();
+		if (!ctm) return null;
+		const pt = svgEl.createSVGPoint();
+		pt.x = clientX;
+		pt.y = clientY;
+		const res = pt.matrixTransform(ctm.inverse());
+		return { x: res.x, y: res.y };
+	}
+
+	function clampCenter(cx: number, cy: number): { x: number; y: number } {
+		const padX = VB_W * 0.45;
+		const padY = VB_H * 0.55;
+		return {
+			x: Math.max(-padX, Math.min(VB_W + padX, cx)),
+			y: Math.max(-padY, Math.min(VB_H + padY, cy))
+		};
+	}
+
 	function handlePointerDown(e: PointerEvent) {
-		if ((e.target as HTMLElement)?.closest('[data-interactive="true"]')) return;
+		if ((e.target as HTMLElement)?.closest('button, input, a, [data-interactive="true"]')) return;
 		isDragging = true;
 		dragMoved = false;
-		dragStartX = e.clientX;
-		dragStartY = e.clientY;
-		panStartX = panX;
-		panStartY = panY;
+		dragStartClientX = e.clientX;
+		dragStartClientY = e.clientY;
+		dragStartCenterX = centerX;
+		dragStartCenterY = centerY;
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 	}
 
 	function handlePointerMove(e: PointerEvent) {
-		if (!isDragging) return;
-		const dx = e.clientX - dragStartX;
-		const dy = e.clientY - dragStartY;
+		if (!isDragging || !svgEl) return;
+		const dx = e.clientX - dragStartClientX;
+		const dy = e.clientY - dragStartClientY;
 		if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
-		panX = panStartX + dx;
-		panY = panStartY + dy;
+
+		const rect = svgEl.getBoundingClientRect();
+		const pxPerUnit = Math.min(rect.width / vbW, rect.height / vbH);
+		if (pxPerUnit > 0) {
+			const next = clampCenter(
+				dragStartCenterX - dx / pxPerUnit,
+				dragStartCenterY - dy / pxPerUnit
+			);
+			centerX = next.x;
+			centerY = next.y;
+		}
 	}
 
 	function handlePointerUp(e: PointerEvent) {
@@ -128,12 +166,25 @@
 
 	function handleWheel(e: WheelEvent) {
 		e.preventDefault();
-		const factor = e.deltaY < 0 ? 1.12 : 0.89;
-		zoom = Math.max(0.65, Math.min(3.5, zoom * factor));
+		const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+		const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * factor));
+		if (nextZoom === zoom) return;
+
+		const anchor = clientToSvg(e.clientX, e.clientY);
+		if (anchor) {
+			const ratio = zoom / nextZoom;
+			const next = clampCenter(
+				anchor.x + (centerX - anchor.x) * ratio,
+				anchor.y + (centerY - anchor.y) * ratio
+			);
+			centerX = next.x;
+			centerY = next.y;
+		}
+		zoom = nextZoom;
 	}
 
 	function zoomBy(factor: number) {
-		zoom = Math.max(0.65, Math.min(3.5, zoom * factor));
+		zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * factor));
 	}
 
 	export function resetView() {
@@ -218,8 +269,8 @@
 				dutyMw: U['HDS-101'].Q_MJ_h / 3600,
 				dutyKind: 'heat',
 				dutyLabel: 'Calent.',
-				accent: '#1a2340',
-				frameColor: '#1a2340'
+				accent: 'var(--equip-neutral-bar)',
+				frameColor: 'var(--border-strong)'
 			},
 			{
 				id: 'E-101',
@@ -234,8 +285,8 @@
 				dutyMw: U['E-101'].Q_MJ_h / 3600,
 				dutyKind: 'heat',
 				dutyLabel: 'Mezcla',
-				accent: '#0e7490',
-				frameColor: '#1a2340'
+				accent: 'var(--steam-primary)',
+				frameColor: 'var(--border-strong)'
 			},
 			{
 				id: 'R-101',
@@ -250,8 +301,8 @@
 				dutyMw: U['R-101'].Q_MJ_h / 3600,
 				dutyKind: 'heat',
 				dutyLabel: 'Endotérm.',
-				accent: '#c23822',
-				frameColor: '#c23822',
+				accent: 'var(--heat-primary)',
+				frameColor: 'var(--pipe-heat)',
 				isPrimaryFocus: true
 			},
 			{
@@ -267,8 +318,8 @@
 				dutyMw: U['HTS-LTS'].Q_total_MJ_h / 3600,
 				dutyKind: 'cool',
 				dutyLabel: 'Recup.',
-				accent: '#b45309',
-				frameColor: '#1a2340'
+				accent: 'var(--syngas-primary)',
+				frameColor: 'var(--border-strong)'
 			},
 			{
 				id: 'V-101',
@@ -283,8 +334,8 @@
 				dutyMw: U['V-101'].Q_MJ_h / 3600,
 				dutyKind: 'cool',
 				dutyLabel: 'Flash',
-				accent: '#1d4ed8',
-				frameColor: '#1a2340'
+				accent: 'var(--cool-primary)',
+				frameColor: 'var(--border-strong)'
 			},
 			{
 				id: 'PSA-101',
@@ -299,8 +350,8 @@
 				dutyMw: 0,
 				dutyKind: 'none',
 				dutyLabel: 'Isotérm.',
-				accent: '#0d7a65',
-				frameColor: '#0d7a65'
+				accent: 'var(--h2-primary)',
+				frameColor: 'var(--pipe-h2)'
 			},
 			{
 				id: 'F-101',
@@ -315,8 +366,8 @@
 				dutyMw: U['F-101'].Q_horno_MJ_h / 3600,
 				dutyKind: 'heat',
 				dutyLabel: 'LHV',
-				accent: '#c23822',
-				frameColor: '#c23822'
+				accent: 'var(--heat-primary)',
+				frameColor: 'var(--pipe-heat)'
 			}
 		];
 	});
@@ -327,25 +378,26 @@
 		y: number;
 		w: number;
 		h: number;
-		accent: string;
+		badgeBg: string;
+		valueColor: string;
 		shortTitle: string;
 	}
 
 	const STREAM_PLATES: StreamPlateSpec[] = [
-		{ id: 'S1', x: 8, y: 184, w: 108, h: 68, accent: '#1d4ed8', shortTitle: 'Gas nat.' },
-		{ id: 'S2', x: 344, y: 40, w: 118, h: 66, accent: '#0e7490', shortTitle: 'Vapor' },
-		{ id: 'S3', x: 472, y: 74, w: 104, h: 64, accent: '#b45309', shortTitle: 'Mezcla' },
-		{ id: 'S4', x: 706, y: 74, w: 104, h: 64, accent: '#c23822', shortTitle: 'Syngas' },
-		{ id: 'S5', x: 924, y: 74, w: 104, h: 64, accent: '#b45309', shortTitle: 'Shift' },
-		{ id: 'S6', x: 1006, y: 316, w: 118, h: 66, accent: '#0e7490', shortTitle: 'Condens.' },
-		{ id: 'S7', x: 1134, y: 74, w: 106, h: 64, accent: '#1d4ed8', shortTitle: 'Gas seco' },
-		{ id: 'S8', x: 1364, y: 184, w: 108, h: 68, accent: '#0d7a65', shortTitle: 'H₂ 99.99%' },
-		{ id: 'S9', x: 822, y: 398, w: 132, h: 68, accent: '#6d28d9', shortTitle: 'Cola PSA' },
-		{ id: 'S10', x: 358, y: 396, w: 126, h: 68, accent: '#6d28d9', shortTitle: 'GN trim' }
+		{ id: 'S1', x: 8, y: 184, w: 108, h: 68, badgeBg: 'var(--cool-primary)', valueColor: 'var(--cool-ink)', shortTitle: 'Gas nat.' },
+		{ id: 'S2', x: 344, y: 40, w: 118, h: 66, badgeBg: 'var(--steam-primary)', valueColor: 'var(--steam-ink)', shortTitle: 'Vapor' },
+		{ id: 'S3', x: 472, y: 74, w: 104, h: 64, badgeBg: 'var(--syngas-primary)', valueColor: 'var(--syngas-ink)', shortTitle: 'Mezcla' },
+		{ id: 'S4', x: 706, y: 74, w: 104, h: 64, badgeBg: 'var(--heat-primary)', valueColor: 'var(--heat-ink)', shortTitle: 'Syngas' },
+		{ id: 'S5', x: 924, y: 74, w: 104, h: 64, badgeBg: 'var(--syngas-primary)', valueColor: 'var(--syngas-ink)', shortTitle: 'Shift' },
+		{ id: 'S6', x: 1006, y: 316, w: 118, h: 66, badgeBg: 'var(--steam-primary)', valueColor: 'var(--steam-ink)', shortTitle: 'Condens.' },
+		{ id: 'S7', x: 1134, y: 74, w: 106, h: 64, badgeBg: 'var(--cool-primary)', valueColor: 'var(--cool-ink)', shortTitle: 'Gas seco' },
+		{ id: 'S8', x: 1364, y: 184, w: 108, h: 68, badgeBg: 'var(--h2-primary)', valueColor: 'var(--h2-ink)', shortTitle: 'H₂ 99.99%' },
+		{ id: 'S9', x: 822, y: 398, w: 132, h: 68, badgeBg: 'var(--fuel-primary)', valueColor: 'var(--fuel-ink)', shortTitle: 'Cola PSA' },
+		{ id: 'S10', x: 358, y: 396, w: 126, h: 68, badgeBg: 'var(--fuel-primary)', valueColor: 'var(--fuel-ink)', shortTitle: 'GN trim' }
 	];
 </script>
 
-<!-- Full-Stage Interactive Synoptic PFD Canvas (between 60px Header and 66px Thermal Rail) -->
+<!-- Full-Stage Interactive Synoptic PFD Canvas (True SVG viewBox vector zoom — zero raster blur!) -->
 <div
 	role="application"
 	aria-label="Carta Sinóptica PFD de Masa y Energía — Planta SMR"
@@ -353,7 +405,7 @@
 	onpointermove={handlePointerMove}
 	onpointerup={handlePointerUp}
 	onwheel={handleWheel}
-	class="fixed inset-x-0 bottom-[66px] top-[60px] flex items-center justify-start overflow-x-auto overflow-y-hidden bg-[var(--bg-canvas)] p-3 transition-[padding] duration-200 sm:justify-center sm:overflow-hidden sm:p-4 {drawerOpen
+	class="fixed inset-x-0 bottom-[66px] top-[60px] flex items-center justify-start overflow-x-auto overflow-y-hidden bg-[var(--bg-canvas)] p-2 transition-[padding] duration-200 sm:justify-center sm:overflow-hidden sm:p-3 {drawerOpen
 		? 'lg:pr-[448px]'
 		: ''} {leftDrawerOpen ? 'lg:pl-[356px]' : ''} {isDragging
 		? 'cursor-grabbing'
@@ -361,33 +413,31 @@
 >
 	{#if !sim.valid}
 		<div class="flex h-full w-full items-center justify-center p-6">
-			<div class="max-w-md border-2 border-[var(--heat-primary)] bg-white p-6 text-center">
+			<div class="max-w-md border-2 border-[var(--heat-primary)] bg-[var(--bg-plate)] p-6 text-center">
 				<h2 class="text-base font-bold text-[var(--heat-ink)]">Composición de gas natural inválida</h2>
 				<p class="mt-2 text-sm text-[var(--ink-secondary)]">{sim.error}</p>
 			</div>
 		</div>
 	{:else}
-		<div
-			class="flex h-full min-w-[980px] items-center justify-center pb-7 will-change-transform sm:w-full sm:min-w-0"
-			style="transform: translate3d({panX}px, {panY}px, 0) scale({zoom});"
-		>
+		<div class="flex h-full min-w-[980px] items-center justify-center pb-7 sm:w-full sm:min-w-0">
 			<svg
-				viewBox="0 0 {VB_W} {VB_H}"
+				bind:this={svgEl}
+				viewBox="{vbX.toFixed(2)} {vbY.toFixed(2)} {vbW.toFixed(2)} {vbH.toFixed(2)}"
 				preserveAspectRatio="xMidYMid meet"
 				xmlns="http://www.w3.org/2000/svg"
-				class="h-auto max-h-full w-full max-w-full overflow-visible select-none"
+				class="block h-full w-full select-none"
 			>
 				<defs>
 					<filter id="plate-active" x="-15%" y="-15%" width="130%" height="140%">
-						<feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1a2340" flood-opacity="0.22" />
+						<feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.32" />
 					</filter>
 					{#each [
-						{ id: 'arr-cobalt', color: '#1d4ed8' },
-						{ id: 'arr-steam', color: '#0e7490' },
-						{ id: 'arr-amber', color: '#b45309' },
-						{ id: 'arr-heat', color: '#c23822' },
-						{ id: 'arr-h2', color: '#0d7a65' },
-						{ id: 'arr-fuel', color: '#6d28d9' }
+						{ id: 'arr-cobalt', color: 'var(--pipe-cobalt)' },
+						{ id: 'arr-steam', color: 'var(--pipe-steam)' },
+						{ id: 'arr-amber', color: 'var(--pipe-amber)' },
+						{ id: 'arr-heat', color: 'var(--pipe-heat)' },
+						{ id: 'arr-h2', color: 'var(--pipe-h2)' },
+						{ id: 'arr-fuel', color: 'var(--pipe-fuel)' }
 					] as mk}
 						<marker
 							id={mk.id}
@@ -403,11 +453,11 @@
 						</marker>
 					{/each}
 					{#each [
-						{ id: 'arr-lg-steam', color: '#0e7490' },
-						{ id: 'arr-lg-amber', color: '#b45309' },
-						{ id: 'arr-lg-heat', color: '#c23822' },
-						{ id: 'arr-lg-cobalt', color: '#1d4ed8' },
-						{ id: 'arr-lg-h2', color: '#0d7a65' }
+						{ id: 'arr-lg-steam', color: 'var(--pipe-steam)' },
+						{ id: 'arr-lg-amber', color: 'var(--pipe-amber)' },
+						{ id: 'arr-lg-heat', color: 'var(--pipe-heat)' },
+						{ id: 'arr-lg-cobalt', color: 'var(--pipe-cobalt)' },
+						{ id: 'arr-lg-h2', color: 'var(--pipe-h2)' }
 					] as mk}
 						<marker
 							id={mk.id}
@@ -426,18 +476,17 @@
 
 				<!-- ==================== ARCHITECTURAL DRAFTING ZONES & REGISTRATION TICKS ==================== -->
 				<g aria-hidden="true">
-					<!-- Subtle synoptic frame lines using --bg-canvas-grid (#d8e1eb) -->
-					<line x1="8" y1="26" x2="1472" y2="26" stroke="#d8e1eb" stroke-width="1.5" />
-					<line x1="510" y1="10" x2="510" y2="498" stroke="#d8e1eb" stroke-width="1.2" stroke-dasharray="4,4" />
-					<line x1="964" y1="10" x2="964" y2="498" stroke="#d8e1eb" stroke-width="1.2" stroke-dasharray="4,4" />
+					<line x1="8" y1="26" x2="1472" y2="26" stroke="var(--bg-canvas-grid)" stroke-width="1.5" />
+					<line x1="510" y1="10" x2="510" y2="498" stroke="var(--bg-canvas-grid)" stroke-width="1.2" stroke-dasharray="4,4" />
+					<line x1="964" y1="10" x2="964" y2="498" stroke="var(--bg-canvas-grid)" stroke-width="1.2" stroke-dasharray="4,4" />
 
-					<text x="12" y="18" font-size="11" font-weight="700" fill="#5a6884" letter-spacing="0.09em">
+					<text x="12" y="18" font-size="11" font-weight="700" fill="var(--ink-muted)" letter-spacing="0.09em">
 						ACONDICIONAMIENTO · 25 → 600 °C
 					</text>
-					<text x="522" y="18" font-size="11" font-weight="700" fill="#992614" letter-spacing="0.09em">
+					<text x="522" y="18" font-size="11" font-weight="700" fill="var(--heat-ink)" letter-spacing="0.09em">
 						REFORMADO SMR · SHIFT · HORNO F-101
 					</text>
-					<text x="976" y="18" font-size="11" font-weight="700" fill="#0d7a65" letter-spacing="0.09em">
+					<text x="976" y="18" font-size="11" font-weight="700" fill="var(--h2-ink)" letter-spacing="0.09em">
 						CONDENSACIÓN Y PURIFICACIÓN H₂
 					</text>
 				</g>
@@ -445,16 +494,16 @@
 				<!-- ==================== FLOW-SCALED PROCESS PIPES WITH PROTRUDING DIRECTION MARKERS ==================== -->
 				<!-- S1 -> HDS-101 -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S1']) ? 0.2 : 1}>
-					<line x1="116" y1="218" x2="128" y2="218" stroke="#1d4ed8" stroke-width={pipeWidth(S.S1.F_tot)} />
+					<line x1="116" y1="218" x2="128" y2="218" stroke="var(--pipe-cobalt)" stroke-width={pipeWidth(S.S1.F_tot)} />
 					<line x1="116" y1="218" x2="136" y2="218" stroke="none" marker-end="url(#arr-cobalt)" />
-					<line x1="116" y1="218" x2="126" y2="218" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="5,10" class="pipe-flow" />
+					<line x1="116" y1="218" x2="126" y2="218" stroke="var(--pipe-dash)" stroke-width="1.5" stroke-dasharray="5,10" class="pipe-flow" />
 				</g>
 
 				<!-- HDS-101 -> E-101 (S1') -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S1_HDS']) ? 0.2 : 1}>
-					<line x1="276" y1="218" x2="322" y2="218" stroke="#1d4ed8" stroke-width={pipeWidth(S.S1_HDS.F_tot)} />
+					<line x1="276" y1="218" x2="322" y2="218" stroke="var(--pipe-cobalt)" stroke-width={pipeWidth(S.S1_HDS.F_tot)} />
 					<line x1="276" y1="218" x2="330" y2="218" stroke="none" marker-end="url(#arr-cobalt)" />
-					<line x1="276" y1="218" x2="320" y2="218" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="5,10" class="pipe-flow" />
+					<line x1="276" y1="218" x2="320" y2="218" stroke="var(--pipe-dash)" stroke-width="1.5" stroke-dasharray="5,10" class="pipe-flow" />
 					<g
 						data-interactive="true"
 						role="button"
@@ -470,8 +519,8 @@
 							height="22"
 							rx="2"
 							class="plate-frame"
-							fill={focusedStream === 'S1_HDS' ? '#1a2340' : '#ffffff'}
-							stroke="#1a2340"
+							fill={focusedStream === 'S1_HDS' ? 'var(--plate-selected-bg)' : 'var(--bg-plate)'}
+							stroke={focusedStream === 'S1_HDS' ? 'var(--pipe-heat)' : 'var(--border-strong)'}
 							stroke-width="1.5"
 						/>
 						<text
@@ -480,7 +529,7 @@
 							text-anchor="middle"
 							font-size="11"
 							font-weight="700"
-							fill={focusedStream === 'S1_HDS' ? '#ffffff' : '#1a2340'}
+							fill={focusedStream === 'S1_HDS' ? '#ffffff' : 'var(--ink-primary)'}
 							font-family="JetBrains Mono, monospace"
 						>
 							S1'
@@ -490,63 +539,63 @@
 
 				<!-- S2 -> E-101 (Steam) -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S2']) ? 0.2 : 1}>
-					<line x1="403" y1="106" x2="403" y2="147" stroke="#0e7490" stroke-width={pipeWidth(S.S2.F_tot)} />
+					<line x1="403" y1="106" x2="403" y2="147" stroke="var(--pipe-steam)" stroke-width={pipeWidth(S.S2.F_tot)} />
 					<line x1="403" y1="106" x2="403" y2="160" stroke="none" marker-end="url(#arr-lg-steam)" />
-					<line x1="403" y1="106" x2="403" y2="144" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.8" stroke-dasharray="5,10" class="pipe-flow" />
+					<line x1="403" y1="106" x2="403" y2="144" stroke="var(--pipe-dash)" stroke-width="1.8" stroke-dasharray="5,10" class="pipe-flow" />
 				</g>
 
 				<!-- E-101 -> R-101 (S3) -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S3']) ? 0.2 : 1}>
-					<line x1="474" y1="218" x2="528" y2="218" stroke="#b45309" stroke-width={pipeWidth(S.S3.F_tot)} />
+					<line x1="474" y1="218" x2="528" y2="218" stroke="var(--pipe-amber)" stroke-width={pipeWidth(S.S3.F_tot)} />
 					<line x1="474" y1="218" x2="541" y2="218" stroke="none" marker-end="url(#arr-lg-amber)" />
-					<line x1="474" y1="218" x2="524" y2="218" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="6,10" class="pipe-flow" />
-					<line x1="510" y1="138" x2="510" y2="210" stroke="#b45309" stroke-width="1.4" stroke-dasharray="3,2" />
+					<line x1="474" y1="218" x2="524" y2="218" stroke="var(--pipe-dash)" stroke-width="2" stroke-dasharray="6,10" class="pipe-flow" />
+					<line x1="510" y1="138" x2="510" y2="210" stroke="var(--pipe-amber)" stroke-width="1.4" stroke-dasharray="3,2" />
 				</g>
 
 				<!-- R-101 -> HTS-LTS (S4 — Peak Molar Expansion!) -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S4']) ? 0.2 : 1}>
-					<line x1="708" y1="218" x2="762" y2="218" stroke="#c23822" stroke-width={pipeWidth(S.S4.F_tot)} />
+					<line x1="708" y1="218" x2="762" y2="218" stroke="var(--pipe-heat)" stroke-width={pipeWidth(S.S4.F_tot)} />
 					<line x1="708" y1="218" x2="775" y2="218" stroke="none" marker-end="url(#arr-lg-heat)" />
-					<line x1="708" y1="218" x2="758" y2="218" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2.2" stroke-dasharray="6,10" class="pipe-flow" />
-					<line x1="744" y1="138" x2="744" y2="209" stroke="#c23822" stroke-width="1.4" stroke-dasharray="3,2" />
+					<line x1="708" y1="218" x2="758" y2="218" stroke="var(--pipe-dash)" stroke-width="2.2" stroke-dasharray="6,10" class="pipe-flow" />
+					<line x1="744" y1="138" x2="744" y2="209" stroke="var(--pipe-heat)" stroke-width="1.4" stroke-dasharray="3,2" />
 				</g>
 
 				<!-- HTS-LTS -> V-101 (S5) -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S5']) ? 0.2 : 1}>
-					<line x1="926" y1="218" x2="980" y2="218" stroke="#b45309" stroke-width={pipeWidth(S.S5.F_tot)} />
+					<line x1="926" y1="218" x2="980" y2="218" stroke="var(--pipe-amber)" stroke-width={pipeWidth(S.S5.F_tot)} />
 					<line x1="926" y1="218" x2="993" y2="218" stroke="none" marker-end="url(#arr-lg-amber)" />
-					<line x1="926" y1="218" x2="976" y2="218" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.2" stroke-dasharray="6,10" class="pipe-flow" />
-					<line x1="964" y1="138" x2="964" y2="209" stroke="#b45309" stroke-width="1.4" stroke-dasharray="3,2" />
+					<line x1="926" y1="218" x2="976" y2="218" stroke="var(--pipe-dash)" stroke-width="2.2" stroke-dasharray="6,10" class="pipe-flow" />
+					<line x1="964" y1="138" x2="964" y2="209" stroke="var(--pipe-amber)" stroke-width="1.4" stroke-dasharray="3,2" />
 				</g>
 
 				<!-- V-101 -> PSA-101 (S7) -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S7']) ? 0.2 : 1}>
-					<line x1="1134" y1="218" x2="1184" y2="218" stroke="#1d4ed8" stroke-width={pipeWidth(S.S7.F_tot)} />
+					<line x1="1134" y1="218" x2="1184" y2="218" stroke="var(--pipe-cobalt)" stroke-width={pipeWidth(S.S7.F_tot)} />
 					<line x1="1134" y1="218" x2="1197" y2="218" stroke="none" marker-end="url(#arr-lg-cobalt)" />
-					<line x1="1134" y1="218" x2="1180" y2="218" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="6,10" class="pipe-flow" />
-					<line x1="1170" y1="138" x2="1170" y2="210" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="3,2" />
+					<line x1="1134" y1="218" x2="1180" y2="218" stroke="var(--pipe-dash)" stroke-width="2" stroke-dasharray="6,10" class="pipe-flow" />
+					<line x1="1170" y1="138" x2="1170" y2="210" stroke="var(--pipe-cobalt)" stroke-width="1.4" stroke-dasharray="3,2" />
 				</g>
 
 				<!-- PSA-101 -> S8 (H2 Product 99.99%) -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S8']) ? 0.2 : 1}>
-					<line x1="1342" y1="218" x2="1352" y2="218" stroke="#0d7a65" stroke-width={pipeWidth(S.S8.F_tot)} />
+					<line x1="1342" y1="218" x2="1352" y2="218" stroke="var(--pipe-h2)" stroke-width={pipeWidth(S.S8.F_tot)} />
 					<line x1="1342" y1="218" x2="1362" y2="218" stroke="none" marker-end="url(#arr-lg-h2)" />
-					<line x1="1342" y1="218" x2="1350" y2="218" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.8" stroke-dasharray="5,9" class="pipe-flow" />
+					<line x1="1342" y1="218" x2="1350" y2="218" stroke="var(--pipe-dash)" stroke-width="1.8" stroke-dasharray="5,9" class="pipe-flow" />
 				</g>
 
 				<!-- V-101 -> S6 (Condensate Water) -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S6']) ? 0.2 : 1}>
-					<line x1="1065" y1="274" x2="1065" y2="303" stroke="#0e7490" stroke-width={pipeWidth(S.S6.F_tot)} />
+					<line x1="1065" y1="274" x2="1065" y2="303" stroke="var(--pipe-steam)" stroke-width={pipeWidth(S.S6.F_tot)} />
 					<line x1="1065" y1="274" x2="1065" y2="314" stroke="none" marker-end="url(#arr-lg-steam)" />
-					<line x1="1065" y1="274" x2="1065" y2="300" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6" stroke-dasharray="5,9" class="pipe-flow" />
+					<line x1="1065" y1="274" x2="1065" y2="300" stroke="var(--pipe-dash)" stroke-width="1.6" stroke-dasharray="5,9" class="pipe-flow" />
 				</g>
 
-				<!-- PSA-101 -> F-101 (S9 Recycle Tail Gas with arrowhead!) -->
+				<!-- PSA-101 -> F-101 (S9 Recycle Tail Gas) -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S9']) ? 0.2 : 1}>
 					<polyline
 						points="1271,274 1271,432 716,432"
 						fill="none"
-						stroke="#6d28d9"
+						stroke="var(--pipe-fuel)"
 						stroke-width={pipeWidth(S.S9.F_tot)}
 						stroke-dasharray="12,6"
 						marker-end="url(#arr-fuel)"
@@ -554,10 +603,10 @@
 					/>
 				</g>
 
-				<!-- S10 -> F-101 (Supplemental Trim Natural Gas with arrowhead!) -->
+				<!-- S10 -> F-101 (Supplemental Trim Natural Gas) -->
 				<g class="transition-opacity duration-200" opacity={isPipeDimmed(['S10']) ? 0.2 : 1}>
-					<line x1="484" y1="430" x2="536" y2="430" stroke="#6d28d9" stroke-width={pipeWidth(S.S10.F_tot)} marker-end="url(#arr-fuel)" />
-					<line x1="484" y1="430" x2="528" y2="430" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.4" stroke-dasharray="5,9" class="pipe-flow" />
+					<line x1="484" y1="430" x2="536" y2="430" stroke="var(--pipe-fuel)" stroke-width={pipeWidth(S.S10.F_tot)} marker-end="url(#arr-fuel)" />
+					<line x1="484" y1="430" x2="528" y2="430" stroke="var(--pipe-dash)" stroke-width="1.4" stroke-dasharray="5,9" class="pipe-flow" />
 				</g>
 
 				<!-- F-101 -> R-101 (Radiant Heat Flux) -->
@@ -573,7 +622,7 @@
 							y1="372"
 							x2={hx}
 							y2="286"
-							stroke="#c23822"
+							stroke="var(--pipe-heat)"
 							stroke-width={hx === 626 ? '3.8' : '2.6'}
 							stroke-dasharray="6,5"
 							marker-end="url(#arr-heat)"
@@ -586,8 +635,8 @@
 						width="124"
 						height="26"
 						rx="2"
-						fill="#fdece9"
-						stroke="#c23822"
+						fill="var(--heat-soft)"
+						stroke="var(--pipe-heat)"
 						stroke-width="1.6"
 					/>
 					<text
@@ -596,7 +645,7 @@
 						text-anchor="middle"
 						font-size="11.5"
 						font-weight="700"
-						fill="#992614"
+						fill="var(--heat-ink)"
 						font-family="JetBrains Mono, monospace"
 					>
 						Q = +{Q_rad_MW.toFixed(2)} MW
@@ -610,7 +659,7 @@
 						eq.dutyKind === 'none'
 							? 0
 							: Math.max(6, Math.min(100, (Math.abs(eq.dutyMw) / maxDutyMw) * 100))}
-					{@const barColor = eq.dutyKind === 'cool' ? '#1d4ed8' : '#c23822'}
+					{@const barColor = eq.dutyKind === 'cool' ? 'var(--pipe-cobalt)' : 'var(--pipe-heat)'}
 					<g
 						data-interactive="true"
 						role="button"
@@ -630,8 +679,8 @@
 								height={eq.h + 10}
 								rx="3"
 								fill="none"
-								stroke="#c23822"
-								stroke-opacity="0.28"
+								stroke="var(--pipe-heat)"
+								stroke-opacity="0.34"
 								stroke-width="2"
 							/>
 						{/if}
@@ -644,17 +693,17 @@
 							height={eq.h}
 							rx="2"
 							class="plate-frame"
-							fill="#ffffff"
-							stroke={isSel ? '#c23822' : eq.frameColor}
+							fill="var(--bg-plate)"
+							stroke={isSel ? 'var(--pipe-heat)' : eq.frameColor}
 							stroke-width={isSel ? '3' : eq.isPrimaryFocus ? '2.5' : '2'}
 						/>
-						<!-- Solid Top Bar (full #ffffff text for WCAG AA >= 5.3:1) -->
+						<!-- Solid Top Bar -->
 						<rect
 							x={eq.x}
 							y={eq.y}
 							width={eq.w}
 							height="27"
-							fill={isSel ? '#c23822' : eq.accent}
+							fill={isSel ? 'var(--heat-primary)' : eq.accent}
 						/>
 						<text
 							x={eq.x + 9}
@@ -684,7 +733,7 @@
 							y={eq.y + (eq.h > 120 ? 52 : 47)}
 							font-size="14"
 							font-weight="700"
-							fill="#1a2340"
+							fill="var(--ink-primary)"
 						>
 							{eq.name}
 						</text>
@@ -694,10 +743,10 @@
 							font-size="12"
 							font-weight="700"
 							fill={eq.id === 'R-101' || eq.id === 'F-101'
-								? '#992614'
+								? 'var(--heat-ink)'
 								: eq.id === 'PSA-101'
-									? '#0d7a65'
-									: '#3f4d6b'}
+									? 'var(--h2-ink)'
+									: 'var(--ink-secondary)'}
 							font-family="JetBrains Mono, monospace"
 						>
 							{eq.metric}
@@ -709,7 +758,7 @@
 							y={eq.y + eq.h - 32}
 							width={eq.w - 18}
 							height="7"
-							fill="#e9eff5"
+							fill="var(--bg-plate-subtle)"
 						/>
 						{#if dutyPct > 0}
 							<rect
@@ -727,10 +776,10 @@
 							font-size="11"
 							font-weight="700"
 							fill={eq.dutyKind === 'none'
-								? '#5a6884'
+								? 'var(--ink-muted)'
 								: eq.dutyKind === 'cool'
-									? '#1e3a8a'
-									: '#992614'}
+									? 'var(--cool-ink)'
+									: 'var(--heat-ink)'}
 							font-family="JetBrains Mono, monospace"
 						>
 							{fmtSignedMw(eq.dutyMw)}
@@ -741,7 +790,7 @@
 							text-anchor="end"
 							font-size="10.5"
 							font-weight="600"
-							fill="#5a6884"
+							fill="var(--ink-muted)"
 						>
 							{eq.dutyLabel}
 						</text>
@@ -769,8 +818,8 @@
 							height={plate.h}
 							rx="2"
 							class="plate-frame"
-							fill={isSel ? '#1a2340' : '#ffffff'}
-							stroke={isSel ? '#c23822' : '#1a2340'}
+							fill={isSel ? 'var(--plate-selected-bg)' : 'var(--bg-plate)'}
+							stroke={isSel ? 'var(--pipe-heat)' : 'var(--border-strong)'}
 							stroke-width={isSel ? '2.4' : '1.5'}
 						/>
 						<!-- Solid Corner Stream Tag Square -->
@@ -779,7 +828,7 @@
 							y={plate.y}
 							width={stream.tag.length > 2 ? 32 : 26}
 							height="20"
-							fill={isSel ? '#c23822' : plate.accent}
+							fill={isSel ? 'var(--heat-primary)' : plate.badgeBg}
 						/>
 						<text
 							x={plate.x + (stream.tag.length > 2 ? 16 : 13)}
@@ -797,7 +846,7 @@
 							y={plate.y + 14}
 							font-size="10.5"
 							font-weight="700"
-							fill={isSel ? '#ffffff' : '#1a2340'}
+							fill={isSel ? '#ffffff' : 'var(--ink-primary)'}
 						>
 							{plate.shortTitle}
 						</text>
@@ -807,7 +856,7 @@
 							y={plate.y + 37}
 							font-size="10"
 							font-weight="600"
-							fill={isSel ? '#b8c6e0' : '#3f4d6b'}
+							fill={isSel ? 'var(--ink-on-shell-muted)' : 'var(--ink-secondary)'}
 							font-family="JetBrains Mono, monospace"
 						>
 							{fmtTemp(stream.T_C)} · {fmtBar(stream.P_bar)}
@@ -818,11 +867,17 @@
 							y={plate.y + (plate.h > 65 ? 56 : 53)}
 							font-size="11.5"
 							font-weight="700"
-							fill={isSel ? '#6ee7d4' : plate.accent}
+							fill={isSel ? 'var(--h2-on-shell)' : plate.valueColor}
 							font-family="JetBrains Mono, monospace"
 						>
 							{stream.F_tot.toFixed(1)}
-							<tspan font-size="9" font-weight="500" fill={isSel ? '#b8c6e0' : '#5a6884'}> kmol/h</tspan>
+							<tspan
+								font-size="9"
+								font-weight="500"
+								fill={isSel ? 'var(--ink-on-shell-muted)' : 'var(--ink-muted)'}
+							>
+								{' '}kmol/h
+							</tspan>
 						</text>
 					</g>
 				{/each}
@@ -837,25 +892,25 @@
 			: ''}"
 	>
 		{#if showLegend}
-			<div class="pointer-events-auto border-2 border-[var(--border-strong)] bg-white p-3.5 shadow-md">
+			<div class="pointer-events-auto border-2 border-[var(--border-strong)] bg-[var(--bg-plate)] p-3.5 shadow-md">
 				<div class="grid grid-cols-2 gap-x-5 gap-y-1.5 text-xs font-medium text-[var(--ink-primary)]">
 					<div class="flex items-center gap-2">
-						<span class="h-1.5 w-5 bg-[var(--cool-primary)]"></span> Gas natural / seco
+						<span class="h-1.5 w-5 bg-[var(--pipe-cobalt)]"></span> Gas natural / seco
 					</div>
 					<div class="flex items-center gap-2">
-						<span class="h-1.5 w-5 bg-[var(--steam-primary)]"></span> Vapor / condensado
+						<span class="h-1.5 w-5 bg-[var(--pipe-steam)]"></span> Vapor / condensado
 					</div>
 					<div class="flex items-center gap-2">
-						<span class="h-1.5 w-5 bg-[var(--syngas-primary)]"></span> Mezcla / shift
+						<span class="h-1.5 w-5 bg-[var(--pipe-amber)]"></span> Mezcla / shift
 					</div>
 					<div class="flex items-center gap-2">
-						<span class="h-1.5 w-5 bg-[var(--heat-primary)]"></span> Syngas 850°C / calor
+						<span class="h-1.5 w-5 bg-[var(--pipe-heat)]"></span> Syngas 850°C / calor
 					</div>
 					<div class="flex items-center gap-2">
-						<span class="h-1.5 w-5 bg-[var(--h2-primary)]"></span> Producto H₂ 99.99%
+						<span class="h-1.5 w-5 bg-[var(--pipe-h2)]"></span> Producto H₂ 99.99%
 					</div>
 					<div class="flex items-center gap-2">
-						<span class="h-0.5 w-5 border-t-2 border-dashed border-[var(--fuel-primary)]"></span> Cola PSA / GN trim
+						<span class="h-0.5 w-5 border-t-2 border-dashed border-[var(--pipe-fuel)]"></span> Cola PSA / GN trim
 					</div>
 				</div>
 				<div class="mt-2.5 border-t border-[var(--border-subtle)] pt-2 text-[11px] text-[var(--ink-secondary)]">
@@ -871,11 +926,11 @@
 			</div>
 		{/if}
 
-		<div class="pointer-events-auto flex items-center gap-2.5 border border-[var(--border-strong)] bg-white px-2.5 py-1.5 text-xs">
+		<div class="pointer-events-auto flex items-center gap-2.5 border border-[var(--border-strong)] bg-[var(--bg-plate)] px-2.5 py-1.5 text-xs">
 			<button
 				type="button"
 				onclick={() => (showLegend = !showLegend)}
-				class="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)] transition hover:text-[var(--heat-primary)]"
+				class="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-primary)] transition hover:text-[var(--heat-ink)]"
 			>
 				<Info class="h-3.5 w-3.5" />
 				Leyenda
@@ -891,15 +946,16 @@
 
 	<!-- Bottom-Right Zoom & Fit Toolbar -->
 	<div
-		class="fixed bottom-[78px] right-4 z-10 flex items-center border border-[var(--border-strong)] bg-white transition-transform duration-200 {drawerOpen
+		class="fixed bottom-[78px] right-4 z-10 flex items-center border border-[var(--border-strong)] bg-[var(--bg-plate)] transition-transform duration-200 {drawerOpen
 			? 'lg:-translate-x-[440px]'
 			: ''}"
 	>
 		<button
 			type="button"
-			onclick={() => zoomBy(0.88)}
+			onclick={() => zoomBy(1 / 1.18)}
 			class="p-2 text-[var(--ink-primary)] transition hover:bg-[var(--bg-plate-subtle)]"
 			title="Alejar"
+			aria-label="Alejar diagrama"
 		>
 			<Minus class="h-3.5 w-3.5" />
 		</button>
@@ -908,9 +964,10 @@
 		</span>
 		<button
 			type="button"
-			onclick={() => zoomBy(1.14)}
+			onclick={() => zoomBy(1.18)}
 			class="p-2 text-[var(--ink-primary)] transition hover:bg-[var(--bg-plate-subtle)]"
 			title="Acercar"
+			aria-label="Acercar diagrama"
 		>
 			<Plus class="h-3.5 w-3.5" />
 		</button>
@@ -919,6 +976,7 @@
 			onclick={() => fitToViewport()}
 			class="border-l border-[var(--border-subtle)] p-2 text-[var(--ink-primary)] transition hover:bg-[var(--bg-plate-subtle)]"
 			title="Ajustar a la ventana (0)"
+			aria-label="Ajustar diagrama a la ventana"
 		>
 			<Maximize2 class="h-3.5 w-3.5" />
 		</button>
@@ -926,8 +984,9 @@
 			<button
 				type="button"
 				onclick={onClearSelection}
-				class="border-l border-[var(--border-subtle)] bg-[var(--heat-soft)] p-2 text-[var(--heat-primary)] transition hover:bg-[var(--heat-primary)] hover:text-white"
+				class="border-l border-[var(--border-subtle)] bg-[var(--heat-soft)] p-2 text-[var(--heat-ink)] transition hover:bg-[var(--heat-primary)] hover:text-white"
 				title="Limpiar foco (Esc)"
+				aria-label="Limpiar foco"
 			>
 				<RotateCcw class="h-3.5 w-3.5" />
 			</button>

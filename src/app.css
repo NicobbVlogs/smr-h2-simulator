@@ -48,9 +48,9 @@ input[type='range'].synoptic-range::-webkit-slider-thumb {
 	appearance: none;
 	width: 14px;
 	height: 18px;
-	background: var(--range-accent, var(--bg-shell));
+	background: var(--range-accent, var(--ink-primary));
 	border: 2px solid var(--bg-plate);
-	box-shadow: 0 1px 4px rgba(26, 35, 64, 0.35);
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 	cursor: pointer;
 	transition: transform var(--dur-fast) var(--ease-out-expo);
 }
@@ -63,9 +63,9 @@ input[type='range'].synoptic-range::-moz-range-thumb {
 	width: 14px;
 	height: 18px;
 	border-radius: 0;
-	background: var(--range-accent, var(--bg-shell));
+	background: var(--range-accent, var(--ink-primary));
 	border: 2px solid var(--bg-plate);
-	box-shadow: 0 1px 4px rgba(26, 35, 64, 0.35);
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 	cursor: pointer;
 }
 
@@ -82,12 +82,12 @@ input[type='range'].synoptic-range::-moz-range-thumb {
 }
 .pfd-plate:hover,
 .pfd-plate:focus-visible {
-	filter: drop-shadow(0 5px 8px rgba(26, 35, 64, 0.22));
+	filter: drop-shadow(0 5px 8px var(--shadow-plate-hover));
 	outline: none;
 }
 .pfd-plate:hover .plate-frame,
 .pfd-plate:focus-visible .plate-frame {
-	stroke: var(--heat-primary);
+	stroke: var(--pipe-heat);
 }
 
 /* Purposeful directional flow animation */

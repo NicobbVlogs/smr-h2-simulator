@@ -49,6 +49,8 @@
 }
 
 :root {
+	color-scheme: light;
+
 	/* Surfaces */
 	--bg-canvas: #f2f5f8;
 	--bg-canvas-grid: #d8e1eb;
@@ -57,6 +59,9 @@
 	--bg-shell: #1a2340;
 	--bg-shell-elevated: #243054;
 	--bg-shell-border: #364572;
+	--equip-neutral-bar: #1a2340;
+	--plate-selected-bg: #1a2340;
+	--backdrop-scrim: rgba(26, 35, 64, 0.48);
 
 	/* Ink */
 	--ink-primary: #1a2340;
@@ -77,16 +82,29 @@
 
 	--steam-primary: #0e7490;
 	--steam-soft: #e6f5f9;
+	--steam-ink: #0e7490;
 
 	--syngas-primary: #b45309;
 	--syngas-soft: #fef3e2;
+	--syngas-ink: #b45309;
 
 	--h2-primary: #0d7a65;
 	--h2-soft: #e5f5f1;
+	--h2-ink: #0d7a65;
 	--h2-on-shell: #6ee7d4;
 
 	--fuel-primary: #6d28d9;
 	--fuel-soft: #f2ecfe;
+	--fuel-ink: #6d28d9;
+
+	/* Process Pipe & Chart Lines (Daylight) */
+	--pipe-cobalt: #1d4ed8;
+	--pipe-steam: #0e7490;
+	--pipe-amber: #b45309;
+	--pipe-heat: #c23822;
+	--pipe-h2: #0d7a65;
+	--pipe-fuel: #6d28d9;
+	--pipe-dash: rgba(255, 255, 255, 0.72);
 
 	/* Borders & Elevation */
 	--border-strong: #1a2340;
@@ -95,6 +113,7 @@
 	--shadow-drawer: -8px 0 28px -12px rgba(26, 35, 64, 0.22);
 	--shadow-drawer-left: 8px 0 28px -12px rgba(26, 35, 64, 0.22);
 	--shadow-modal: 0 20px 50px -16px rgba(26, 35, 64, 0.35);
+	--shadow-plate-hover: rgba(26, 35, 64, 0.22);
 
 	/* Geometry */
 	--radius-plate: 2px;
@@ -104,4 +123,72 @@
 	--ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 	--dur-fast: 140ms;
 	--dur-base: 200ms;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+
+	/* Surfaces — Carta Sinóptica Nocturna (Deep Architectural Indigo-Slate) */
+	--bg-canvas: #0b111e;
+	--bg-canvas-grid: #22304a;
+	--bg-plate: #131c2e;
+	--bg-plate-subtle: #1b2840;
+	--bg-shell: #070b14;
+	--bg-shell-elevated: #152036;
+	--bg-shell-border: #2a3c5e;
+	--equip-neutral-bar: #2a3c5e;
+	--plate-selected-bg: #1e2d4a;
+	--backdrop-scrim: rgba(3, 6, 14, 0.74);
+
+	/* Ink — WCAG AAA/AA on #131c2e */
+	--ink-primary: #eef4fc;
+	--ink-secondary: #b7c7df;
+	--ink-muted: #8a9eba;
+	--ink-on-shell: #f8fafc;
+	--ink-on-shell-muted: #9eb3d4;
+
+	/* Semantic Process & Thermal Accents */
+	--heat-primary: #cf3f27;
+	--heat-hover: #b8331d;
+	--heat-soft: #2d1618;
+	--heat-ink: #ff8c78;
+
+	--cool-primary: #2563eb;
+	--cool-soft: #122444;
+	--cool-ink: #7cb5ff;
+
+	--steam-primary: #0e7490;
+	--steam-soft: #0f2b38;
+	--steam-ink: #38bdf8;
+
+	--syngas-primary: #b45309;
+	--syngas-soft: #2e200f;
+	--syngas-ink: #fbbf24;
+
+	--h2-primary: #0d7a65;
+	--h2-soft: #0e2d27;
+	--h2-ink: #34d399;
+	--h2-on-shell: #5eead4;
+
+	--fuel-primary: #6d28d9;
+	--fuel-soft: #21163d;
+	--fuel-ink: #c4b5fd;
+
+	/* Process Pipe & Chart Lines (Luminous on Dark Drafting Canvas) */
+	--pipe-cobalt: #3b82f6;
+	--pipe-steam: #22d3ee;
+	--pipe-amber: #f59e0b;
+	--pipe-heat: #ef533c;
+	--pipe-h2: #10b981;
+	--pipe-fuel: #a78bfa;
+	--pipe-dash: rgba(255, 255, 255, 0.8);
+
+	/* Borders & Elevation */
+	--border-strong: #3c5278;
+	--border-medium: #2e4061;
+	--border-subtle: #1f2e48;
+	--shadow-drawer: -10px 0 32px -10px rgba(0, 0, 0, 0.65);
+	--shadow-drawer-left: 10px 0 32px -10px rgba(0, 0, 0, 0.65);
+	--shadow-modal: 0 24px 56px -14px rgba(0, 0, 0, 0.78);
+	--shadow-plate-hover: rgba(0, 0, 0, 0.55);
 }

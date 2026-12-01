@@ -4,13 +4,17 @@
 		BarChart3,
 		Check,
 		FileSpreadsheet,
-		SlidersHorizontal
+		Moon,
+		SlidersHorizontal,
+		Sun
 	} from 'lucide-svelte';
 	import type { EquipmentId, SimulationResult, StreamId } from '$lib/sim/types';
 
 	let {
 		sim,
 		variablesOpen,
+		theme,
+		onToggleTheme,
 		onToggleVariables,
 		onOpenAnalytics,
 		onExportExcel,
@@ -19,6 +23,8 @@
 	}: {
 		sim: SimulationResult;
 		variablesOpen: boolean;
+		theme: 'dark' | 'light';
+		onToggleTheme: () => void;
 		onToggleVariables: () => void;
 		onOpenAnalytics: (tab?: 'streams' | 'audit' | 'sensitivity' | 'thermo') => void;
 		onExportExcel: () => void;
@@ -151,6 +157,20 @@
 
 	<!-- Right: Global Controls -->
 	<div class="flex shrink-0 items-center gap-1.5 lg:gap-2">
+		<button
+			type="button"
+			onclick={onToggleTheme}
+			aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+			title={theme === 'dark' ? 'Cambiar a modo claro (proyector diurno)' : 'Cambiar a modo oscuro'}
+			class="inline-flex h-9 w-9 items-center justify-center border border-[var(--bg-shell-border)] bg-[var(--bg-shell-elevated)] text-white transition hover:border-white/70"
+		>
+			{#if theme === 'dark'}
+				<Sun class="h-4 w-4 text-amber-300" />
+			{:else}
+				<Moon class="h-4 w-4 text-slate-200" />
+			{/if}
+		</button>
+
 		<button
 			type="button"
 			onclick={onToggleVariables}

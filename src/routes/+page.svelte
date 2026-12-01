@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import AnalyticsModal from '$lib/components/AnalyticsModal.svelte';
 	import EquipmentDrawer from '$lib/components/EquipmentDrawer.svelte';
 	import PfdCanvas from '$lib/components/PfdCanvas.svelte';
@@ -17,7 +18,25 @@
 	let variablesOpen = $state(false);
 	let analyticsOpen = $state(false);
 	let analyticsTab = $state<'streams' | 'audit' | 'sensitivity' | 'thermo'>('streams');
+	let theme = $state<'dark' | 'light'>('dark');
 	let pfdRef: ReturnType<typeof PfdCanvas> | undefined = $state();
+
+	onMount(() => {
+		const attr = document.documentElement.getAttribute('data-theme');
+		if (attr === 'light' || attr === 'dark') {
+			theme = attr;
+		}
+	});
+
+	function toggleTheme() {
+		theme = theme === 'dark' ? 'light' : 'dark';
+		document.documentElement.setAttribute('data-theme', theme);
+		try {
+			localStorage.setItem('smr-theme', theme);
+		} catch {
+			// ignore storage errors
+		}
+	}
 
 	let sim = $derived(simulatePlant(params));
 	let rightDrawerOpen = $derived(selection !== null);
@@ -77,6 +96,8 @@
 	<TopHud
 		{sim}
 		{variablesOpen}
+		{theme}
+		onToggleTheme={toggleTheme}
 		onToggleVariables={() => (variablesOpen = !variablesOpen)}
 		onOpenAnalytics={openAnalytics}
 		onExportExcel={() => downloadExcelReport(sim)}

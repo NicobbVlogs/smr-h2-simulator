@@ -21,14 +21,14 @@
 	} = $props();
 
 	const SP_COLORS: Record<Species, string> = {
-		H2: '#0d7a65',
-		H2O: '#0e7490',
-		CH4: '#6d28d9',
-		CO: '#d9462f',
-		CO2: '#b45309',
-		C2H6: '#1d4ed8',
-		C3H8: '#be185d',
-		N2: '#5a6884'
+		H2: 'var(--pipe-h2)',
+		H2O: 'var(--pipe-steam)',
+		CH4: 'var(--pipe-fuel)',
+		CO: 'var(--pipe-heat)',
+		CO2: 'var(--pipe-amber)',
+		C2H6: 'var(--pipe-cobalt)',
+		C3H8: '#ec4899',
+		N2: 'var(--ink-muted)'
 	};
 
 	const STREAM_LINKS: Record<StreamId, { from?: EquipmentId; to?: EquipmentId }> = {
@@ -78,8 +78,8 @@
 					<span
 						class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold {stream.phase ===
 						'liquid_water'
-							? 'bg-[var(--steam-soft)] text-[var(--steam-primary)]'
-							: 'bg-white text-[var(--ink-secondary)] border border-[var(--border-subtle)]'}"
+							? 'bg-[var(--steam-soft)] text-[var(--steam-ink)]'
+							: 'border border-[var(--border-subtle)] bg-[var(--bg-plate)] text-[var(--ink-secondary)]'}"
 					>
 						{#if stream.phase === 'liquid_water'}
 							<Droplets class="h-3 w-3" /> Líquido
@@ -91,7 +91,7 @@
 				<button
 					type="button"
 					onclick={onClose}
-					class="p-1 text-[var(--ink-secondary)] transition hover:bg-white hover:text-[var(--ink-primary)]"
+					class="p-1 text-[var(--ink-secondary)] transition hover:bg-[var(--bg-plate)] hover:text-[var(--ink-primary)]"
 					title="Cerrar (Esc)"
 				>
 					<X class="h-4 w-4" />
@@ -150,20 +150,20 @@
 
 			<!-- State Grid -->
 			<div class="grid grid-cols-2 gap-px border border-[var(--border-strong)] bg-[var(--border-subtle)]">
-				<div class="bg-white p-3">
+				<div class="bg-[var(--bg-plate)] p-3">
 					<div class="text-[11px] font-medium text-[var(--ink-muted)]">Temperatura</div>
 					<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{stream.T_C.toFixed(1)} °C</div>
 				</div>
-				<div class="bg-white p-3">
+				<div class="bg-[var(--bg-plate)] p-3">
 					<div class="text-[11px] font-medium text-[var(--ink-muted)]">Presión</div>
 					<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{stream.P_bar.toFixed(1)} bar</div>
 				</div>
-				<div class="bg-white p-3">
+				<div class="bg-[var(--bg-plate)] p-3">
 					<div class="text-[11px] font-medium text-[var(--ink-muted)]">Flujo molar</div>
 					<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{stream.F_tot.toFixed(2)} kmol/h</div>
 					<div class="num text-[10px] text-[var(--ink-muted)]">{stream.m_tot_kg_h.toFixed(1)} kg/h</div>
 				</div>
-				<div class="bg-white p-3">
+				<div class="bg-[var(--bg-plate)] p-3">
 					<div class="text-[11px] font-medium text-[var(--ink-muted)]">Poder calorífico</div>
 					<div class="num mt-0.5 text-sm font-bold text-[var(--ink-primary)]">{(stream.LHV_MJ_h / 3600).toFixed(2)} MW</div>
 					<div class="num text-[10px] text-[var(--ink-muted)]">
@@ -182,7 +182,7 @@
 						Sin flujo en las condiciones actuales.
 					</div>
 				{:else}
-					<div class="space-y-3 border border-[var(--border-strong)] bg-white p-3.5">
+					<div class="space-y-3 border border-[var(--border-strong)] bg-[var(--bg-plate)] p-3.5">
 						{#each activeSpecies as item}
 							<div>
 								<div class="flex items-center justify-between text-xs">
@@ -224,7 +224,7 @@
 									<th class="px-3 py-1.5 text-right font-semibold">% mol</th>
 								</tr>
 							</thead>
-							<tbody class="divide-y divide-[var(--border-subtle)] bg-white">
+							<tbody class="divide-y divide-[var(--border-subtle)] bg-[var(--bg-plate)]">
 								{#each SPECIES as sp}
 									<tr>
 										<td class="px-3 py-1 font-semibold text-[var(--ink-primary)]">{SPECIES_LABEL[sp]}</td>

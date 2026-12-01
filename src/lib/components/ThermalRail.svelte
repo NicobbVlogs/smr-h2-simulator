@@ -106,8 +106,8 @@
 					type="button"
 					onclick={() => onSelectEquipment(cell.unitId)}
 					class="flex min-w-[144px] flex-1 shrink-0 flex-col justify-center px-3 py-2 text-left transition {isActive
-						? 'bg-[var(--bg-shell)] text-white'
-						: 'bg-white hover:bg-[var(--bg-plate-subtle)]'}"
+						? 'bg-[var(--plate-selected-bg)] text-white ring-1 ring-inset ring-[var(--heat-primary)]'
+						: 'bg-[var(--bg-plate)] hover:bg-[var(--bg-plate-subtle)]'}"
 				>
 					<div class="flex items-center justify-between gap-1.5">
 						<span
@@ -119,10 +119,10 @@
 						</span>
 						<span
 							class="inline-block h-2 w-2 shrink-0 {cell.polarity === 'heat'
-								? 'bg-[var(--heat-primary)]'
+								? 'bg-[var(--pipe-heat)]'
 								: cell.polarity === 'cool'
-									? 'bg-[var(--cool-primary)]'
-									: 'bg-[var(--h2-primary)]'}"
+									? 'bg-[var(--pipe-cobalt)]'
+									: 'bg-[var(--pipe-h2)]'}"
 						></span>
 					</div>
 
@@ -133,7 +133,7 @@
 								? 'text-[var(--heat-ink)]'
 								: cell.polarity === 'cool'
 									? 'text-[var(--cool-ink)]'
-									: 'text-[var(--ink-primary)]'}"
+									: 'text-[var(--h2-ink)]'}"
 					>
 						{fmtSignedMw(cell.mw)}
 					</div>
@@ -145,10 +145,10 @@
 					>
 						<div
 							class="h-full transition-all duration-200 {cell.polarity === 'heat'
-								? 'bg-[var(--heat-primary)]'
+								? 'bg-[var(--pipe-heat)]'
 								: cell.polarity === 'cool'
-									? 'bg-[var(--cool-primary)]'
-									: 'bg-[var(--h2-primary)]'}"
+									? 'bg-[var(--pipe-cobalt)]'
+									: 'bg-[var(--pipe-h2)]'}"
 							style="width: {Math.max(4, pct)}%"
 						></div>
 					</div>
