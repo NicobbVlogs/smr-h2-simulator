@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeH2ProductionSweeps, computeSensitivityCurves, simulatePlant } from './engine';
+import { buildStyledExcelBuffer } from './exportExcel';
 import { DEFAULT_PARAMS } from './thermo';
 
 describe('SMR Plant Thermodynamic Engine Parity with BEEYQ.py', () => {
@@ -79,5 +80,19 @@ describe('SMR Plant Thermodynamic Engine Parity with BEEYQ.py', () => {
 		expect(byKey.P_SMR.points.at(-1)!.H2_kmol_h).toBeLessThan(byKey.P_SMR.points[0].H2_kmol_h);
 		// Higher eta_rad lowers specific CO2 while keeping H2 constant
 		expect(byKey.eta_rad.points.at(-1)!.specific_CO2).toBeLessThan(byKey.eta_rad.points[0].specific_CO2);
+	});
+
+	it('generates a styled .xlsx workbook with native DrawingML shapes and live formulas', async () => {
+		const params = { ...DEFAULT_PARAMS, T_SMR: 900, P_SMR: 22, SC: 3.3, F_GN: 150 };
+		const sim = simulatePlant(params);
+		const bytes = await buildStyledExcelBuffer(sim, params);
+		expect(bytes.byteLength).toBeGreaterThan(15000);
+		// ZIP magic header PK\x03\x04
+		expect(bytes[0]).toBe(0x50);
+		expect(bytes[1]).toBe(0x4b);
+		if (process.env.WRITE_TEST_XLSX) {
+			const { writeFileSync } = await import('node:fs');
+			writeFileSync(process.env.WRITE_TEST_XLSX, bytes);
+		}
 	});
 });

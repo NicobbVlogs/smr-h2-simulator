@@ -105,7 +105,7 @@
 			<div class="flex items-center gap-1.5">
 				<button
 					type="button"
-					onclick={() => downloadExcelReport(sim)}
+					onclick={() => void downloadExcelReport(sim, params)}
 					disabled={!sim.valid}
 					class="inline-flex items-center gap-1.5 bg-[var(--heat-primary)] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[var(--heat-hover)] disabled:opacity-40"
 				>

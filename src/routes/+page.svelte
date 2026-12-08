@@ -108,7 +108,7 @@
 		onOpenCurves={() => (curvesOpen = true)}
 		onOpenReactor={() => (reactorOpen = true)}
 		onOpenAnalytics={openAnalytics}
-		onExportExcel={() => downloadExcelReport(sim)}
+		onExportExcel={() => void downloadExcelReport(sim, params)}
 		onSelectEquipment={selectEquipment}
 		onSelectStream={selectStream}
 	/>
