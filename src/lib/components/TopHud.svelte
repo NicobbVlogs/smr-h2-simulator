@@ -4,9 +4,11 @@
 		BarChart3,
 		Check,
 		FileSpreadsheet,
+		Flame,
 		Moon,
 		SlidersHorizontal,
-		Sun
+		Sun,
+		TrendingUp
 	} from 'lucide-svelte';
 	import type { EquipmentId, SimulationResult, StreamId } from '$lib/sim/types';
 
@@ -16,6 +18,8 @@
 		theme,
 		onToggleTheme,
 		onToggleVariables,
+		onOpenCurves,
+		onOpenReactor,
 		onOpenAnalytics,
 		onExportExcel,
 		onSelectEquipment,
@@ -26,6 +30,8 @@
 		theme: 'dark' | 'light';
 		onToggleTheme: () => void;
 		onToggleVariables: () => void;
+		onOpenCurves: () => void;
+		onOpenReactor: () => void;
 		onOpenAnalytics: (tab?: 'streams' | 'audit' | 'sensitivity' | 'thermo') => void;
 		onExportExcel: () => void;
 		onSelectEquipment: (id: EquipmentId) => void;
@@ -128,12 +134,12 @@
 				type="button"
 				onclick={() => onSelectEquipment('F-101')}
 				title="Consumo LHV del horno F-101 (Carga radiante R-101: {sim.kpis.Q_R101_MW.toFixed(2)} MW)"
-				class="px-2.5 py-1 text-left transition hover:bg-[var(--bg-shell-elevated)] xl:px-4"
+				class="hidden px-2.5 py-1 text-left transition hover:bg-[var(--bg-shell-elevated)] 2xl:block 2xl:px-3.5"
 			>
 				<div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-on-shell-muted)]">
 					Horno
 				</div>
-				<div class="num text-[14px] font-bold text-white xl:text-[15px]">
+				<div class="num text-[14px] font-bold text-white">
 					{sim.kpis.Q_horno_MW.toFixed(2)} <span class="text-[10px] font-medium opacity-90">MW</span>
 				</div>
 			</button>
@@ -142,12 +148,12 @@
 				type="button"
 				onclick={() => onSelectEquipment('F-101')}
 				title="Emisión específica de CO₂ en gases de chimenea ({sim.kpis.CO2_emitted_kg_h.toFixed(0)} kg/h)"
-				class="px-2.5 py-1 text-left transition hover:bg-[var(--bg-shell-elevated)] xl:px-4"
+				class="hidden px-2.5 py-1 text-left transition hover:bg-[var(--bg-shell-elevated)] 2xl:block 2xl:px-3.5"
 			>
 				<div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-on-shell-muted)]">
 					CO₂ Espec.
 				</div>
-				<div class="num text-[14px] font-bold text-white xl:text-[15px]">
+				<div class="num text-[14px] font-bold text-white">
 					{sim.kpis.specific_CO2_kg_per_kgH2.toFixed(2)}
 					<span class="text-[10px] font-medium opacity-90">kg/kg</span>
 				</div>
@@ -156,7 +162,7 @@
 	{/if}
 
 	<!-- Right: Global Controls -->
-	<div class="flex shrink-0 items-center gap-1.5 lg:gap-2">
+	<div class="flex shrink-0 items-center gap-1.5">
 		<button
 			type="button"
 			onclick={onToggleTheme}
@@ -173,6 +179,29 @@
 
 		<button
 			type="button"
+			onclick={onOpenReactor}
+			aria-label="Explorar reactor R-101 con vistas reales y corte interactivo"
+			title="Explorar Reactor R-101: imágenes reales y funcionamiento"
+			class="inline-flex h-9 items-center gap-1.5 border border-[var(--heat-primary)] bg-[var(--bg-shell-elevated)] px-2.5 text-xs font-semibold text-white transition hover:bg-[var(--heat-primary)] lg:px-3"
+		>
+			<Flame class="h-3.5 w-3.5 text-[var(--heat-ink)]" />
+			<span class="hidden sm:inline">Reactor R-101</span>
+		</button>
+
+		<button
+			type="button"
+			onclick={onOpenCurves}
+			disabled={!sim.valid}
+			aria-label="Abrir gráficas de conversión R-101 y producción de hidrógeno"
+			title="Curvas de conversión R-101 (T, P) y producción de H₂ por variable"
+			class="inline-flex h-9 items-center gap-1.5 border border-[var(--h2-primary)] bg-[var(--bg-shell-elevated)] px-2.5 text-xs font-semibold text-white transition hover:bg-[var(--h2-primary)] disabled:opacity-40 lg:px-3"
+		>
+			<TrendingUp class="h-3.5 w-3.5 text-[var(--h2-on-shell)]" />
+			<span class="hidden sm:inline">Curvas H₂</span>
+		</button>
+
+		<button
+			type="button"
 			onclick={onToggleVariables}
 			aria-pressed={variablesOpen}
 			aria-label="Abrir variables de proceso"
@@ -182,7 +211,7 @@
 				: 'border-[var(--bg-shell-border)] bg-[var(--bg-shell-elevated)] text-white hover:border-white/70'}"
 		>
 			<SlidersHorizontal class="h-3.5 w-3.5" />
-			<span class="hidden sm:inline">Variables</span>
+			<span class="hidden md:inline">Variables</span>
 		</button>
 
 		<button
@@ -193,7 +222,7 @@
 			class="inline-flex h-9 items-center gap-1.5 border border-[var(--bg-shell-border)] bg-[var(--bg-shell-elevated)] px-2.5 text-xs font-semibold text-white transition hover:border-white/70 lg:px-3"
 		>
 			<BarChart3 class="h-3.5 w-3.5" />
-			<span class="hidden sm:inline">Análisis</span>
+			<span class="hidden xl:inline">Análisis</span>
 		</button>
 
 		<button
@@ -202,10 +231,10 @@
 			disabled={!sim.valid}
 			aria-label="Exportar reporte completo a Excel"
 			title="Descargar reporte completo multi-hoja en Excel (.xlsx)"
-			class="inline-flex h-9 items-center gap-1.5 bg-[var(--heat-primary)] px-2.5 text-xs font-bold text-white transition hover:bg-[var(--heat-hover)] disabled:opacity-40 lg:px-3.5"
+			class="inline-flex h-9 items-center gap-1.5 bg-[var(--heat-primary)] px-2.5 text-xs font-bold text-white transition hover:bg-[var(--heat-hover)] disabled:opacity-40 lg:px-3"
 		>
 			<FileSpreadsheet class="h-3.5 w-3.5" />
-			<span class="hidden sm:inline">Excel</span>
+			<span class="hidden xl:inline">Excel</span>
 		</button>
 	</div>
 </header>

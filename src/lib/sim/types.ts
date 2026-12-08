@@ -207,6 +207,37 @@ export interface SensitivityResult {
 	conv_P: number[];
 }
 
+export type H2SweepParamKey = 'T_SMR' | 'P_SMR' | 'SC' | 'eta_PSA' | 'F_GN' | 'eta_rad';
+
+export interface H2SweepPoint {
+	x: number;
+	H2_kmol_h: number;
+	H2_tpd: number;
+	eta_LHV_pct: number;
+	conv_CH4_pct: number;
+	Q_horno_MW: number;
+	F_S10_kmol_h: number;
+	specific_CO2: number;
+}
+
+export interface H2ProductionSweep {
+	key: H2SweepParamKey;
+	title: string;
+	shortLabel: string;
+	axisLabel: string;
+	unit: string;
+	currentVal: number;
+	min: number;
+	max: number;
+	displayScale: number;
+	decimals: number;
+	secondaryMetric: 'eta' | 'Q_horno' | 'F_S10' | 'CO2';
+	secondaryLabel: string;
+	secondaryUnit: string;
+	insight: string;
+	points: H2SweepPoint[];
+}
+
 export interface SelectionTarget {
 	kind: 'equipment' | 'stream';
 	id: EquipmentId | StreamId;

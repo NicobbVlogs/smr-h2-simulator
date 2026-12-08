@@ -2,6 +2,7 @@
 	import {
 		BookOpen,
 		Calculator,
+		Camera,
 		ChevronLeft,
 		ChevronRight,
 		Info,
@@ -21,6 +22,8 @@
 		params,
 		onUpdateParam,
 		onSelectEquipment,
+		onOpenReactorShowcase,
+		onOpenCurves,
 		onClose
 	}: {
 		equipmentId: EquipmentId;
@@ -28,6 +31,8 @@
 		params: PlantParams;
 		onUpdateParam: <K extends keyof PlantParams>(key: K, value: PlantParams[K]) => void;
 		onSelectEquipment: (id: EquipmentId) => void;
+		onOpenReactorShowcase?: () => void;
+		onOpenCurves?: () => void;
 		onClose: () => void;
 	} = $props();
 
@@ -152,8 +157,23 @@
 		</div>
 
 		<div class="px-4 py-3">
-			<h2 class="text-base font-bold text-[var(--ink-primary)]">{doc.shortName}</h2>
-			<p class="mt-0.5 text-xs text-[var(--ink-muted)]">{doc.subtitle}</p>
+			<div class="flex items-start justify-between gap-2">
+				<div>
+					<h2 class="text-base font-bold text-[var(--ink-primary)]">{doc.shortName}</h2>
+					<p class="mt-0.5 text-xs text-[var(--ink-muted)]">{doc.subtitle}</p>
+				</div>
+				{#if equipmentId === 'R-101' && onOpenReactorShowcase}
+					<button
+						type="button"
+						onclick={onOpenReactorShowcase}
+						class="inline-flex shrink-0 items-center gap-1.5 bg-[var(--heat-primary)] px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-[var(--heat-hover)]"
+						title="Abrir galería visual y corte interactivo de R-101"
+					>
+						<Camera class="h-3.5 w-3.5" />
+						Vista real
+					</button>
+				{/if}
+			</div>
 		</div>
 
 		<!-- Architectural Tab Strip -->
@@ -613,13 +633,25 @@
 				</div>
 			</div>
 		{:else if activeTab === 'sensitivity' && equipmentId === 'R-101'}
-			<SensitivityCharts
-				{sim}
-				{params}
-				compact={true}
-				onSelectT={(t) => onUpdateParam('T_SMR', t)}
-				onSelectP={(p) => onUpdateParam('P_SMR', p)}
-			/>
+			<div class="space-y-3">
+				{#if onOpenCurves}
+					<button
+						type="button"
+						onclick={onOpenCurves}
+						class="flex w-full items-center justify-center gap-1.5 border border-[var(--pipe-h2)] bg-[var(--h2-soft)] px-3 py-2 text-xs font-bold text-[var(--h2-ink)] transition hover:bg-[var(--h2-primary)] hover:text-white"
+					>
+						<TrendingUp class="h-3.5 w-3.5" />
+						Ver también curvas de producción H₂ (6 variables) →
+					</button>
+				{/if}
+				<SensitivityCharts
+					{sim}
+					{params}
+					compact={true}
+					onSelectT={(t) => onUpdateParam('T_SMR', t)}
+					onSelectP={(p) => onUpdateParam('P_SMR', p)}
+				/>
+			</div>
 		{/if}
 	</div>
 </aside>

@@ -12,6 +12,9 @@ import {
 	SPECIES,
 	type AdiabaticWgsResult,
 	type AtomicAuditRow,
+	type H2ProductionSweep,
+	type H2SweepParamKey,
+	type H2SweepPoint,
 	type MainStreamId,
 	type PlantParams,
 	type ReformerResult,
@@ -629,6 +632,165 @@ export function computeSensitivityCurves(
 		data_P: sweepP.data,
 		conv_P: sweepP.conv
 	};
+}
+
+/**
+ * Barridos paramétricos completos de planta: producción de H₂ (S8) y desempeño energético
+ * variando las variables independientes más importantes del sistema.
+ */
+export function computeH2ProductionSweeps(baseParams: PlantParams): H2ProductionSweep[] {
+	interface SweepSpec {
+		key: H2SweepParamKey;
+		title: string;
+		shortLabel: string;
+		axisLabel: string;
+		unit: string;
+		min: number;
+		max: number;
+		steps: number;
+		displayScale: number;
+		decimals: number;
+		secondaryMetric: 'eta' | 'Q_horno' | 'F_S10' | 'CO2';
+		secondaryLabel: string;
+		secondaryUnit: string;
+		insight: string;
+	}
+
+	const specs: SweepSpec[] = [
+		{
+			key: 'T_SMR',
+			title: 'Temperatura R-101',
+			shortLabel: 'T_SMR',
+			axisLabel: 'Temperatura de salida R-101 [°C]',
+			unit: '°C',
+			min: 700,
+			max: 950,
+			steps: 25,
+			displayScale: 1,
+			decimals: 0,
+			secondaryMetric: 'eta',
+			secondaryLabel: 'Eficiencia LHV',
+			secondaryUnit: '%',
+			insight: 'Mayor temperatura desplaza el equilibrio endotérmico elevando H₂, pero incrementa la carga radiante del horno.'
+		},
+		{
+			key: 'P_SMR',
+			title: 'Presión R-101',
+			shortLabel: 'P_SMR',
+			axisLabel: 'Presión de operación R-101 [bar]',
+			unit: 'bar',
+			min: 15,
+			max: 40,
+			steps: 25,
+			displayScale: 1,
+			decimals: 1,
+			secondaryMetric: 'eta',
+			secondaryLabel: 'Eficiencia LHV',
+			secondaryUnit: '%',
+			insight: 'Mayor presión penaliza la conversión de CH₄ y la producción de H₂ por expansión molar (2 → 4 mol).'
+		},
+		{
+			key: 'SC',
+			title: 'Relación Vapor / Carbono',
+			shortLabel: 'S/C',
+			axisLabel: 'Relación molar S/C [mol H₂O / mol C]',
+			unit: '',
+			min: 2.5,
+			max: 4.0,
+			steps: 15,
+			displayScale: 1,
+			decimals: 2,
+			secondaryMetric: 'Q_horno',
+			secondaryLabel: 'Horno F-101',
+			secondaryUnit: 'MW',
+			insight: 'Exceso de vapor favorece el reformado y evita coque, aumentando H₂ a costa de mayor consumo energético.'
+		},
+		{
+			key: 'eta_PSA',
+			title: 'Recuperación PSA-101',
+			shortLabel: 'η_PSA',
+			axisLabel: 'Recuperación de H₂ en PSA [%]',
+			unit: '%',
+			min: 0.75,
+			max: 0.92,
+			steps: 17,
+			displayScale: 100,
+			decimals: 0,
+			secondaryMetric: 'F_S10',
+			secondaryLabel: 'GN Trim S10',
+			secondaryUnit: 'kmol/h',
+			insight: 'Aumentar η_PSA eleva H₂ directamente, pero reduce el poder calorífico del gas cola S9 y exige más GN trim S10.'
+		},
+		{
+			key: 'F_GN',
+			title: 'Alimentación Gas Natural (S1)',
+			shortLabel: 'F_GN',
+			axisLabel: 'Flujo molar de gas natural S1 [kmol/h]',
+			unit: 'kmol/h',
+			min: 20,
+			max: 500,
+			steps: 24,
+			displayScale: 1,
+			decimals: 0,
+			secondaryMetric: 'Q_horno',
+			secondaryLabel: 'Horno F-101',
+			secondaryUnit: 'MW',
+			insight: 'Escalamiento proporcional de capacidad: H₂ y carga térmica crecen linealmente conservando conversiones e intensidad específica.'
+		},
+		{
+			key: 'eta_rad',
+			title: 'Eficiencia Radiante Horno',
+			shortLabel: 'η_rad',
+			axisLabel: 'Eficiencia radiante F-101 [%]',
+			unit: '%',
+			min: 0.4,
+			max: 0.65,
+			steps: 25,
+			displayScale: 100,
+			decimals: 0,
+			secondaryMetric: 'CO2',
+			secondaryLabel: 'CO₂ Espec.',
+			secondaryUnit: 'kg/kg',
+			insight: 'Mejorar transferencia radiante mantiene H₂ constante mientras reduce combustible S10, aumenta η_LHV y recorta emisiones de CO₂.'
+		}
+	];
+
+	return specs.map((spec) => {
+		const points: H2SweepPoint[] = [];
+		for (let i = 0; i <= spec.steps; i++) {
+			const x = spec.min + ((spec.max - spec.min) * i) / spec.steps;
+			const res = simulatePlant({ ...baseParams, [spec.key]: x });
+			if (res.valid) {
+				points.push({
+					x,
+					H2_kmol_h: res.kpis.H2_kmol_h,
+					H2_tpd: res.kpis.H2_tpd,
+					eta_LHV_pct: res.kpis.eta_global_LHV_pct,
+					conv_CH4_pct: res.kpis.conv_CH4_SMR_pct,
+					Q_horno_MW: res.kpis.Q_horno_MW,
+					F_S10_kmol_h: res.kpis.F_S10_kmol_h,
+					specific_CO2: res.kpis.specific_CO2_kg_per_kgH2
+				});
+			}
+		}
+		return {
+			key: spec.key,
+			title: spec.title,
+			shortLabel: spec.shortLabel,
+			axisLabel: spec.axisLabel,
+			unit: spec.unit,
+			currentVal: baseParams[spec.key],
+			min: spec.min,
+			max: spec.max,
+			displayScale: spec.displayScale,
+			decimals: spec.decimals,
+			secondaryMetric: spec.secondaryMetric,
+			secondaryLabel: spec.secondaryLabel,
+			secondaryUnit: spec.secondaryUnit,
+			insight: spec.insight,
+			points
+		};
+	});
 }
 
 export const MAIN_STREAM_ORDER: readonly MainStreamId[] = [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeSensitivityCurves, simulatePlant } from './engine';
+import { computeH2ProductionSweeps, computeSensitivityCurves, simulatePlant } from './engine';
 import { DEFAULT_PARAMS } from './thermo';
 
 describe('SMR Plant Thermodynamic Engine Parity with BEEYQ.py', () => {
@@ -63,5 +63,21 @@ describe('SMR Plant Thermodynamic Engine Parity with BEEYQ.py', () => {
 		expect(sens.conv_T[sens.conv_T.length - 1]).toBeGreaterThan(sens.conv_T[0]);
 		// Higher P decreases CH4 conversion
 		expect(sens.conv_P[sens.conv_P.length - 1]).toBeLessThan(sens.conv_P[0]);
+	});
+
+	it('computes full-plant H2 production sweeps across key independent variables', () => {
+		const sweeps = computeH2ProductionSweeps(DEFAULT_PARAMS);
+		expect(sweeps).toHaveLength(6);
+
+		const byKey = Object.fromEntries(sweeps.map((s) => [s.key, s]));
+		// Higher T_SMR, higher SC, higher eta_PSA, higher F_GN all increase H2 output
+		expect(byKey.T_SMR.points.at(-1)!.H2_kmol_h).toBeGreaterThan(byKey.T_SMR.points[0].H2_kmol_h);
+		expect(byKey.SC.points.at(-1)!.H2_kmol_h).toBeGreaterThan(byKey.SC.points[0].H2_kmol_h);
+		expect(byKey.eta_PSA.points.at(-1)!.H2_kmol_h).toBeGreaterThan(byKey.eta_PSA.points[0].H2_kmol_h);
+		expect(byKey.F_GN.points.at(-1)!.H2_kmol_h).toBeGreaterThan(byKey.F_GN.points[0].H2_kmol_h);
+		// Higher P_SMR decreases H2 output (Le Chatelier)
+		expect(byKey.P_SMR.points.at(-1)!.H2_kmol_h).toBeLessThan(byKey.P_SMR.points[0].H2_kmol_h);
+		// Higher eta_rad lowers specific CO2 while keeping H2 constant
+		expect(byKey.eta_rad.points.at(-1)!.specific_CO2).toBeLessThan(byKey.eta_rad.points[0].specific_CO2);
 	});
 });

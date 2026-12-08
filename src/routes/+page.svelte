@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import AnalyticsModal from '$lib/components/AnalyticsModal.svelte';
+	import CurvesModal from '$lib/components/CurvesModal.svelte';
 	import EquipmentDrawer from '$lib/components/EquipmentDrawer.svelte';
 	import PfdCanvas from '$lib/components/PfdCanvas.svelte';
+	import ReactorShowcaseModal from '$lib/components/ReactorShowcaseModal.svelte';
 	import StreamDrawer from '$lib/components/StreamDrawer.svelte';
 	import ThermalRail from '$lib/components/ThermalRail.svelte';
 	import TopHud from '$lib/components/TopHud.svelte';
@@ -17,6 +19,8 @@
 	let selection = $state<SelectionTarget | null>(null);
 	let variablesOpen = $state(false);
 	let analyticsOpen = $state(false);
+	let curvesOpen = $state(false);
+	let reactorOpen = $state(false);
 	let analyticsTab = $state<'streams' | 'audit' | 'sensitivity' | 'thermo'>('streams');
 	let theme = $state<'dark' | 'light'>('dark');
 	let pfdRef: ReturnType<typeof PfdCanvas> | undefined = $state();
@@ -77,7 +81,9 @@
 			return;
 		}
 		if (e.key === 'Escape') {
-			if (analyticsOpen) analyticsOpen = false;
+			if (reactorOpen) reactorOpen = false;
+			else if (curvesOpen) curvesOpen = false;
+			else if (analyticsOpen) analyticsOpen = false;
 			else if (selection) selection = null;
 			else if (variablesOpen) variablesOpen = false;
 		} else if (e.key === '0') {
@@ -99,6 +105,8 @@
 		{theme}
 		onToggleTheme={toggleTheme}
 		onToggleVariables={() => (variablesOpen = !variablesOpen)}
+		onOpenCurves={() => (curvesOpen = true)}
+		onOpenReactor={() => (reactorOpen = true)}
 		onOpenAnalytics={openAnalytics}
 		onExportExcel={() => downloadExcelReport(sim)}
 		onSelectEquipment={selectEquipment}
@@ -140,6 +148,8 @@
 			{params}
 			onUpdateParam={updateParam}
 			onSelectEquipment={selectEquipment}
+			onOpenReactorShowcase={() => (reactorOpen = true)}
+			onOpenCurves={() => (curvesOpen = true)}
 			onClose={clearSelection}
 		/>
 	{:else if selection?.kind === 'stream'}
@@ -150,6 +160,27 @@
 			onUpdateParam={updateParam}
 			onSelectEquipment={selectEquipment}
 			onClose={clearSelection}
+		/>
+	{/if}
+
+	<!-- Dedicated Modal: R-101 Conversions & Plant-Wide H2 Production Curves -->
+	{#if curvesOpen}
+		<CurvesModal
+			{sim}
+			{params}
+			onUpdateParam={updateParam}
+			onResetParams={resetParams}
+			onClose={() => (curvesOpen = false)}
+		/>
+	{/if}
+
+	<!-- Dedicated Modal: Real Industrial R-101 Visual Gallery & Interactive Cutaway -->
+	{#if reactorOpen}
+		<ReactorShowcaseModal
+			{sim}
+			{params}
+			onUpdateParam={updateParam}
+			onClose={() => (reactorOpen = false)}
 		/>
 	{/if}
 
