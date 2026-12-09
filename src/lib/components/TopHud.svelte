@@ -6,6 +6,7 @@
 		FileSpreadsheet,
 		Flame,
 		Moon,
+		QrCode,
 		SlidersHorizontal,
 		Sun,
 		TrendingUp
@@ -17,6 +18,7 @@
 		variablesOpen,
 		theme,
 		onToggleTheme,
+		onOpenQr,
 		onToggleVariables,
 		onOpenCurves,
 		onOpenReactor,
@@ -29,6 +31,7 @@
 		variablesOpen: boolean;
 		theme: 'dark' | 'light';
 		onToggleTheme: () => void;
+		onOpenQr: () => void;
 		onToggleVariables: () => void;
 		onOpenCurves: () => void;
 		onOpenReactor: () => void;
@@ -175,6 +178,17 @@
 			{:else}
 				<Moon class="h-4 w-4 text-slate-200" />
 			{/if}
+		</button>
+
+		<button
+			type="button"
+			onclick={onOpenQr}
+			aria-label="Mostrar código QR de la página web"
+			title="Código QR para abrir el simulador en el celular"
+			class="inline-flex h-9 items-center gap-1.5 border border-[var(--bg-shell-border)] bg-[var(--bg-shell-elevated)] px-2.5 text-xs font-semibold text-white transition hover:border-white/70"
+		>
+			<QrCode class="h-3.5 w-3.5" />
+			<span class="hidden 2xl:inline">QR</span>
 		</button>
 
 		<button

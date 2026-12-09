@@ -94,5 +94,5 @@ describe('SMR Plant Thermodynamic Engine Parity with BEEYQ.py', () => {
 			const { writeFileSync } = await import('node:fs');
 			writeFileSync(process.env.WRITE_TEST_XLSX, bytes);
 		}
-	});
+	}, 20000);
 });

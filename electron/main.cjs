@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, session } = require('electron');
+const { app, BrowserWindow, dialog, session, shell } = require('electron');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -86,6 +86,13 @@ async function createWindow() {
 		} else {
 			item.cancel();
 		}
+	});
+
+	win.webContents.setWindowOpenHandler(({ url: targetUrl }) => {
+		if (/^https?:\/\//i.test(targetUrl)) {
+			void shell.openExternal(targetUrl);
+		}
+		return { action: 'deny' };
 	});
 
 	await win.loadURL(url);

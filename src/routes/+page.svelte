@@ -4,6 +4,7 @@
 	import CurvesModal from '$lib/components/CurvesModal.svelte';
 	import EquipmentDrawer from '$lib/components/EquipmentDrawer.svelte';
 	import PfdCanvas from '$lib/components/PfdCanvas.svelte';
+	import QrModal from '$lib/components/QrModal.svelte';
 	import ReactorShowcaseModal from '$lib/components/ReactorShowcaseModal.svelte';
 	import StreamDrawer from '$lib/components/StreamDrawer.svelte';
 	import ThermalRail from '$lib/components/ThermalRail.svelte';
@@ -21,6 +22,7 @@
 	let analyticsOpen = $state(false);
 	let curvesOpen = $state(false);
 	let reactorOpen = $state(false);
+	let qrOpen = $state(false);
 	let analyticsTab = $state<'streams' | 'audit' | 'sensitivity' | 'thermo'>('streams');
 	let theme = $state<'dark' | 'light'>('dark');
 	let pfdRef: ReturnType<typeof PfdCanvas> | undefined = $state();
@@ -81,7 +83,8 @@
 			return;
 		}
 		if (e.key === 'Escape') {
-			if (reactorOpen) reactorOpen = false;
+			if (qrOpen) qrOpen = false;
+			else if (reactorOpen) reactorOpen = false;
 			else if (curvesOpen) curvesOpen = false;
 			else if (analyticsOpen) analyticsOpen = false;
 			else if (selection) selection = null;
@@ -104,6 +107,7 @@
 		{variablesOpen}
 		{theme}
 		onToggleTheme={toggleTheme}
+		onOpenQr={() => (qrOpen = true)}
 		onToggleVariables={() => (variablesOpen = !variablesOpen)}
 		onOpenCurves={() => (curvesOpen = true)}
 		onOpenReactor={() => (reactorOpen = true)}
@@ -182,6 +186,11 @@
 			onUpdateParam={updateParam}
 			onClose={() => (reactorOpen = false)}
 		/>
+	{/if}
+
+	<!-- Dedicated Modal: Offline Vector QR Code to Live Site -->
+	{#if qrOpen}
+		<QrModal onClose={() => (qrOpen = false)} />
 	{/if}
 
 	<!-- On-Demand Global Analytics Modal -->
