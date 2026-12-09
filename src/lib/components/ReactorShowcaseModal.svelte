@@ -24,97 +24,82 @@
 	} = $props();
 
 	let stepIndex = $state(0);
-	let activeZoneId = $state(3);
+	let activeZoneId = $state(1);
 
 	const STEPS = [
 		{ id: 'plant', short: '1. En la planta', label: 'Ubicación y tipo de reactor' },
 		{ id: 'firebox', short: '2. El horno', label: 'Calor radiante y tubos metálicos' },
 		{ id: 'catalyst', short: '3. Catalizador', label: 'Anillos Ni/α-Al₂O₃ y protección' },
 		{ id: 'chemistry', short: '4. Química y craqueo', label: 'Craqueo C₂⁺, SMR y WGS en el tubo' },
-		{ id: 'cutaway', short: '5. Corte interactivo', label: 'Recorrido completo e integración' }
+		{ id: 'cutaway', short: '5. Corte interactivo', label: 'Resumen en 4 zonas clave' }
 	] as const;
 
 	interface ReactorZone {
 		id: number;
-		short: string;
 		title: string;
+		summary: string;
+		tag: string;
+		colorVar: string;
+		softVar: string;
+		inkVar: string;
 		cx: number;
 		cy: number;
-		explanation: string;
-		takeaway: string;
+		region: { x: number; y: number; w: number; h: number };
 	}
 
 	const ZONES: ReactorZone[] = [
 		{
 			id: 1,
-			short: 'Entrada y fuego',
-			title: 'Cabezal de alimentación y quemadores de techo',
-			cx: 187,
-			cy: 55,
-			explanation:
-				'La mezcla precalentada de gas natural sin azufre y vapor se distribuye en partes iguales hacia cada tubo. Entre las filas de tubos, los quemadores del techo queman el gas de cola reciclado de la PSA junto con gas natural suplementario.',
-			takeaway:
-				'Un reparto parejo evita que algunos tubos reciban menos gas y se sobrecalienten.'
+			title: 'Entrada S3 y quemadores de techo',
+			summary: 'Reparte gas + vapor por igual a los tubos; arriba arde el reciclo de la PSA.',
+			tag: 'ARRIBA',
+			colorVar: 'var(--pipe-amber)',
+			softVar: 'var(--syngas-soft)',
+			inkVar: 'var(--syngas-ink)',
+			cx: 200,
+			cy: 56,
+			region: { x: 60, y: 10, w: 284, h: 72 }
 		},
 		{
 			id: 2,
-			short: 'Pared tubular',
-			title: 'Tubos catalíticos de aleación especial',
-			cx: 132,
-			cy: 175,
-			explanation:
-				'En lugar de un solo tanque ancho, se emplean múltiples tubos verticales y delgados. Esta geometría multiplica la superficie externa para que el calor del horno alcance incluso el centro del lecho catalítico.',
-			takeaway:
-				'La aleación centrífuga HP-Mod fija el límite mecánico real del reactor bajo presión y calor.'
+			title: 'Caja radiante y tubos con Ni/α-Al₂O₃',
+			summary: 'Llamas y refractario irradian calor a los tubos HP-Mod para sostener el SMR.',
+			tag: 'CENTRO',
+			colorVar: 'var(--pipe-heat)',
+			softVar: 'var(--heat-soft)',
+			inkVar: 'var(--heat-ink)',
+			cx: 216,
+			cy: 192,
+			region: { x: 65, y: 82, w: 290, h: 222 }
 		},
 		{
 			id: 3,
-			short: 'Lecho catalítico',
-			title: 'Lecho Ni/α-Al₂O₃: craqueo C₂⁺ y reformado',
-			cx: 225,
-			cy: 192,
-			explanation:
-				'Al entrar al tubo, el etano y el propano sufren craqueo irreversible con vapor. Conforme el gas desciende y gana energía, avanza el reformado endotérmico del metano en equilibrio paralelo con la reacción agua-gas (WGS).',
-			takeaway:
-				'El exceso de vapor impulsa la formación de H₂ y evita que el coque sólido desactive el níquel.'
+			title: 'Pigtails flexibles y salida S4',
+			summary: 'Tubos curvos absorben la dilatación térmica y reúnen el syngas hacia Shift.',
+			tag: 'ABAJO',
+			colorVar: 'var(--pipe-h2)',
+			softVar: 'var(--h2-soft)',
+			inkVar: 'var(--h2-ink)',
+			cx: 245,
+			cy: 325,
+			region: { x: 60, y: 304, w: 284, h: 68 }
 		},
 		{
 			id: 4,
-			short: 'Caja radiante',
-			title: 'Cámara refractaria del horno F-101',
-			cx: 318,
-			cy: 215,
-			explanation:
-				'Las paredes cubiertas con ladrillo refractario reflejan e irradian el calor de las llamas directamente hacia los tubos, compensando la fuerte absorción de energía química de la reacción.',
-			takeaway:
-				'Mantener alta temperatura hasta el fondo del tubo es esencial para convertir el metano.'
-		},
-		{
-			id: 5,
-			short: 'Pigtails y salida',
-			title: 'Pigtails flexibles y colector de syngas S4',
-			cx: 246,
-			cy: 324,
-			explanation:
-				'Debajo de cada tubo se conectan tubos curvos delgados llamados pigtails. Su forma curva absorbe la expansión térmica vertical de los tubos calientes antes de reunir el gas de síntesis en el colector de salida.',
-			takeaway:
-				'El syngas S4 sale rumbo a la caldera recuperadora (WHB) y los reactores Shift.'
-		},
-		{
-			id: 6,
-			short: 'Zona convectiva',
-			title: 'Sección convectiva y recuperación de calor',
-			cx: 416,
-			cy: 248,
-			explanation:
-				'Los gases de combustión abandonan la caja radiante aún muy calientes y pasan por un ducto lateral con serpentines que precalientan la alimentación y generan vapor de proceso antes de salir por la chimenea.',
-			takeaway:
-				'Esta recuperación eleva notablemente la eficiencia energética global de la planta.'
+			title: 'Sección convectiva y chimenea',
+			summary: 'Aprovecha los gases de combustión para precalentar carga y generar vapor S2.',
+			tag: 'DERECHA',
+			colorVar: 'var(--pipe-steam)',
+			softVar: 'var(--steam-soft)',
+			inkVar: 'var(--steam-ink)',
+			cx: 425,
+			cy: 204,
+			region: { x: 356, y: 36, w: 112, h: 264 }
 		}
 	];
 
 	let currentStep = $derived(STEPS[stepIndex]);
-	let currentZone = $derived(ZONES.find((z) => z.id === activeZoneId) ?? ZONES[2]);
+	let currentZone = $derived(ZONES.find((z) => z.id === activeZoneId) ?? ZONES[0]);
 
 	function prevStep() {
 		if (stepIndex > 0) stepIndex -= 1;
@@ -719,177 +704,182 @@
 					</div>
 				</div>
 			{:else}
-				<!-- PASO 5: CORTE INTERACTIVO COMPLETO E INTEGRACIÓN -->
-				<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-					<!-- Left 7 cols: Full Interactive Axial Cutaway SVG -->
-					<div class="flex flex-col gap-3 lg:col-span-7">
-						<div class="border-2 border-[var(--border-strong)] bg-[var(--bg-plate)] p-3.5">
-							<div class="mb-2 flex items-center justify-between gap-2">
-								<span class="text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)]">
-									Corte R-101 / F-101 · Haz clic en 1–6
-								</span>
-								<span class="shrink-0 text-[11px] font-semibold text-[var(--heat-ink)]">
-									Flujo descendente
-								</span>
-							</div>
-
-							<svg viewBox="0 0 500 385" class="block w-full select-none">
-								<defs>
-									<linearGradient id="r101-tube-grad" x1="0" y1="0" x2="0" y2="1">
-										<stop offset="0%" stop-color="#f59e0b" stop-opacity="0.72" />
-										<stop offset="50%" stop-color="#ea580c" stop-opacity="0.86" />
-										<stop offset="100%" stop-color="#dc2626" stop-opacity="0.96" />
-									</linearGradient>
-									<linearGradient id="r101-firebox-bg" x1="0" y1="0" x2="0" y2="1">
-										<stop offset="0%" stop-color="#c23822" stop-opacity="0.22" />
-										<stop offset="50%" stop-color="#ea580c" stop-opacity="0.32" />
-										<stop offset="100%" stop-color="#7c2d12" stop-opacity="0.32" />
-									</linearGradient>
-									<linearGradient id="r101-flame" x1="0" y1="0" x2="0" y2="1">
-										<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
-										<stop offset="45%" stop-color="#fb923c" stop-opacity="0.85" />
-										<stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
-									</linearGradient>
-									<pattern id="pellet-pattern" width="10" height="10" patternUnits="userSpaceOnUse">
-										<circle cx="5" cy="5" r="3.2" fill="none" stroke="#ffffff" stroke-opacity="0.48" stroke-width="1" />
-										<circle cx="5" cy="5" r="0.9" fill="#ffffff" fill-opacity="0.6" />
-									</pattern>
-								</defs>
-
-								<!-- Feed Header S3 (Top) -->
-								<rect x="65" y="14" width="270" height="20" rx="2" fill="var(--syngas-soft)" stroke="var(--pipe-amber)" stroke-width="1.8" />
-								<text x="200" y="27.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--syngas-ink)" font-family="JetBrains Mono, monospace">
-									ENTRADA S3 · GAS NATURAL + VAPOR
-								</text>
-
-								<!-- Refractory Firebox Shell -->
-								<rect x="65" y="74" width="290" height="236" rx="2" fill="url(#r101-firebox-bg)" stroke="var(--border-strong)" stroke-width="2.5" />
-								<rect x="73" y="82" width="274" height="220" fill="none" stroke="var(--pipe-heat)" stroke-opacity="0.5" stroke-width="1.2" stroke-dasharray="6,4" />
-
-								<!-- Top-Fired Burners & Flames -->
-								{#each [108, 166, 224, 282] as bx}
-									<rect x={bx + 20} y="66" width="18" height="14" fill="var(--bg-shell)" stroke="var(--pipe-fuel)" stroke-width="1.2" />
-									<polygon points="{bx + 23},80 {bx + 35},80 {bx + 29},162" fill="url(#r101-flame)" />
-								{/each}
-
-								<!-- 5 Vertical Alloy Catalyst Tubes -->
-								{#each [100, 158, 216, 274, 324] as tx}
-									<line x1={tx} y1="34" x2={tx} y2="74" stroke="var(--pipe-amber)" stroke-width="3" />
-									<rect x={tx - 11} y="78" width="22" height="226" fill="url(#r101-tube-grad)" stroke="#1a2340" stroke-width="1.6" />
-									<rect x={tx - 9} y="82" width="18" height="218" fill="url(#pellet-pattern)" />
-									<!-- Flexible Outlet Pigtail -->
-									<path d="M {tx} 304 C {tx} 322, {tx + 12} 322, {tx} 342" fill="none" stroke="var(--pipe-heat)" stroke-width="3" />
-								{/each}
-
-								<!-- Conceptual Axial Labels on Left -->
-								<text x="56" y="104" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--syngas-ink)">Craqueo</text>
-								<text x="56" y="115" text-anchor="end" font-size="8" font-weight="600" fill="var(--ink-muted)">C₂⁺</text>
-
-								<text x="56" y="192" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--heat-ink)">Reformado</text>
-								<text x="56" y="203" text-anchor="end" font-size="8" font-weight="600" fill="var(--ink-muted)">SMR + WGS</text>
-
-								<text x="56" y="286" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--heat-ink)">Equilibrio</text>
-								<text x="56" y="297" text-anchor="end" font-size="8" font-weight="600" fill="var(--ink-muted)">Syngas</text>
-
-								<!-- Bottom Syngas S4 Collector Header -->
-								<rect x="65" y="342" width="270" height="24" rx="2" fill="var(--heat-soft)" stroke="var(--pipe-heat)" stroke-width="2" />
-								<text x="200" y="357.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--heat-ink)" font-family="JetBrains Mono, monospace">
-									SALIDA S4 · GAS DE SÍNTESIS → SHIFT
-								</text>
-
-								<!-- Convection Section & Stack -->
-								<path
-									d="M 355 244 L 388 244 L 388 124 L 462 124 L 462 292 L 355 292 Z"
-									fill="var(--bg-plate-subtle)"
-									stroke="var(--border-strong)"
-									stroke-width="2"
-								/>
-								<rect x="412" y="40" width="28" height="84" fill="var(--bg-plate-subtle)" stroke="var(--border-strong)" stroke-width="2" />
-								{#each [152, 178, 204, 230] as cy}
-									<line x1="398" y1={cy} x2="452" y2={cy} stroke="var(--pipe-steam)" stroke-width="3" />
-								{/each}
-								<text x="426" y="312" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--ink-secondary)">SECCIÓN</text>
-								<text x="426" y="323" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--ink-secondary)">CONVECTIVA</text>
-								<text x="426" y="32" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--ink-muted)">CHIMENEA</text>
-
-								<!-- Clickable Hotspots 1-6 -->
-								{#each ZONES as z}
-									{@const isAct = activeZoneId === z.id}
-									<g
-										role="button"
-										tabindex="0"
-										class="cursor-pointer focus:outline-none"
-										onclick={() => (activeZoneId = z.id)}
-										onkeydown={(e) => e.key === 'Enter' && (activeZoneId = z.id)}
-									>
-										{#if isAct}
-											<circle cx={z.cx} cy={z.cy} r="18" fill="var(--pipe-heat)" fill-opacity="0.28" />
-										{/if}
-										<circle
-											cx={z.cx}
-											cy={z.cy}
-											r="12"
-											fill={isAct ? 'var(--heat-primary)' : 'var(--bg-shell)'}
-											stroke="#ffffff"
-											stroke-width="2"
-										/>
-										<text
-											x={z.cx}
-											y={z.cy + 4}
-											text-anchor="middle"
-											font-size="11"
-											font-weight="800"
-											fill="#ffffff"
-											font-family="JetBrains Mono, monospace"
-										>
-											{z.id}
-										</text>
-									</g>
-								{/each}
-							</svg>
-						</div>
-					</div>
-
-					<!-- Right 5 cols: Active Zone Explanation + Clean 6-Zone Selector -->
-					<div class="flex flex-col gap-3.5 lg:col-span-5">
-						<div class="border-2 border-[var(--pipe-heat)] bg-[var(--bg-plate)] p-5">
-							<h3 class="flex items-start gap-2.5 text-base font-bold leading-snug text-[var(--ink-primary)]">
-								<span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center bg-[var(--heat-primary)] font-mono text-xs font-extrabold text-white">
-									{currentZone.id}
-								</span>
-								<span>{currentZone.title}</span>
-							</h3>
-							<p class="mt-2 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
-								{currentZone.explanation}
-							</p>
-							<div class="mt-3.5 border border-[var(--border-medium)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink-primary)]">
-								<strong class="text-[var(--h2-ink)]">Punto clave:</strong> {currentZone.takeaway}
-							</div>
+				<!-- PASO 5: CORTE INTERACTIVO SIMPLIFICADO EN 4 ZONAS -->
+				<div class="grid grid-cols-1 items-center gap-5 lg:grid-cols-12">
+					<!-- Left 7 cols: Clean Architectural Cutaway SVG with Active Region Spotlight -->
+					<div class="border-2 border-[var(--border-strong)] bg-[var(--bg-plate)] p-3.5 lg:col-span-7">
+						<div class="mb-2 flex items-center justify-between gap-2">
+							<span class="text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)]">
+								Corte R-101 / F-101 · 4 zonas clave
+							</span>
+							<span class="shrink-0 text-[11px] font-semibold text-[var(--heat-ink)]">
+								Señala o haz clic en 1–4
+							</span>
 						</div>
 
-						<!-- Clean 2x3 Compact Selector Grid -->
-						<div class="grid grid-cols-2 gap-1.5">
+						<svg viewBox="0 0 500 385" class="block w-full select-none">
+							<defs>
+								<linearGradient id="r101-tube-grad" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#f59e0b" stop-opacity="0.72" />
+									<stop offset="50%" stop-color="#ea580c" stop-opacity="0.86" />
+									<stop offset="100%" stop-color="#dc2626" stop-opacity="0.96" />
+								</linearGradient>
+								<linearGradient id="r101-firebox-bg" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#c23822" stop-opacity="0.22" />
+									<stop offset="50%" stop-color="#ea580c" stop-opacity="0.32" />
+									<stop offset="100%" stop-color="#7c2d12" stop-opacity="0.32" />
+								</linearGradient>
+								<linearGradient id="r101-flame" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9" />
+									<stop offset="45%" stop-color="#fb923c" stop-opacity="0.85" />
+									<stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+								</linearGradient>
+								<pattern id="pellet-pattern" width="10" height="10" patternUnits="userSpaceOnUse">
+									<circle cx="5" cy="5" r="3.2" fill="none" stroke="#ffffff" stroke-opacity="0.48" stroke-width="1" />
+									<circle cx="5" cy="5" r="0.9" fill="#ffffff" fill-opacity="0.6" />
+								</pattern>
+							</defs>
+
+							<!-- Feed Header S3 (Top) -->
+							<rect x="65" y="14" width="270" height="20" rx="2" fill="var(--syngas-soft)" stroke="var(--pipe-amber)" stroke-width="1.8" />
+							<text x="200" y="27.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--syngas-ink)" font-family="JetBrains Mono, monospace">
+								ENTRADA S3 · GAS NATURAL + VAPOR
+							</text>
+
+							<!-- Refractory Firebox Shell -->
+							<rect x="65" y="74" width="290" height="236" rx="2" fill="url(#r101-firebox-bg)" stroke="var(--border-strong)" stroke-width="2.5" />
+							<rect x="73" y="82" width="274" height="220" fill="none" stroke="var(--pipe-heat)" stroke-opacity="0.5" stroke-width="1.2" stroke-dasharray="6,4" />
+
+							<!-- Top-Fired Burners & Flames -->
+							{#each [108, 166, 224, 282] as bx}
+								<rect x={bx + 20} y="66" width="18" height="14" fill="var(--bg-shell)" stroke="var(--pipe-fuel)" stroke-width="1.2" />
+								<polygon points="{bx + 23},80 {bx + 35},80 {bx + 29},162" fill="url(#r101-flame)" />
+							{/each}
+
+							<!-- 5 Vertical Alloy Catalyst Tubes -->
+							{#each [100, 158, 216, 274, 324] as tx}
+								<line x1={tx} y1="34" x2={tx} y2="74" stroke="var(--pipe-amber)" stroke-width="3" />
+								<rect x={tx - 11} y="78" width="22" height="226" fill="url(#r101-tube-grad)" stroke="#1a2340" stroke-width="1.6" />
+								<rect x={tx - 9} y="82" width="18" height="218" fill="url(#pellet-pattern)" />
+								<!-- Flexible Outlet Pigtail -->
+								<path d="M {tx} 304 C {tx} 322, {tx + 12} 322, {tx} 342" fill="none" stroke="var(--pipe-heat)" stroke-width="3" />
+							{/each}
+
+							<!-- Flow Direction Indicator on Left -->
+							<line x1="34" y1="92" x2="34" y2="286" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="4,4" />
+							<polygon points="29,282 39,282 34,292" fill="var(--ink-muted)" />
+							<text x="34" y="82" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--ink-secondary)">FLUJO</text>
+
+							<!-- Bottom Syngas S4 Collector Header -->
+							<rect x="65" y="342" width="270" height="24" rx="2" fill="var(--heat-soft)" stroke="var(--pipe-heat)" stroke-width="2" />
+							<text x="200" y="357.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--heat-ink)" font-family="JetBrains Mono, monospace">
+								SALIDA S4 · GAS DE SÍNTESIS → SHIFT
+							</text>
+
+							<!-- Convection Section & Stack -->
+							<path
+								d="M 355 244 L 388 244 L 388 124 L 462 124 L 462 292 L 355 292 Z"
+								fill="var(--bg-plate-subtle)"
+								stroke="var(--border-strong)"
+								stroke-width="2"
+							/>
+							<rect x="412" y="40" width="28" height="84" fill="var(--bg-plate-subtle)" stroke="var(--border-strong)" stroke-width="2" />
+							{#each [152, 178, 204, 230] as cy}
+								<line x1="398" y1={cy} x2="452" y2={cy} stroke="var(--pipe-steam)" stroke-width="3" />
+							{/each}
+							<text x="426" y="312" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--ink-secondary)">SECCIÓN</text>
+							<text x="426" y="323" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--ink-secondary)">CONVECTIVA</text>
+							<text x="426" y="32" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--ink-muted)">CHIMENEA</text>
+
+							<!-- Active Zone Spotlight Frame on SVG -->
+							<rect
+								x={currentZone.region.x}
+								y={currentZone.region.y}
+								width={currentZone.region.w}
+								height={currentZone.region.h}
+								rx="3"
+								fill={currentZone.colorVar}
+								fill-opacity="0.11"
+								stroke={currentZone.colorVar}
+								stroke-width="2.4"
+								stroke-dasharray="7,4"
+							/>
+
+							<!-- 4 Clean Clickable Hotspots -->
 							{#each ZONES as z}
-								<button
-									type="button"
+								{@const isAct = activeZoneId === z.id}
+								<g
+									role="button"
+									tabindex="0"
+									class="cursor-pointer focus:outline-none"
+									onmouseenter={() => (activeZoneId = z.id)}
 									onclick={() => (activeZoneId = z.id)}
-									class="flex items-center gap-2 border px-2.5 py-2 text-left transition {activeZoneId ===
-									z.id
-										? 'border-[var(--pipe-heat)] bg-[var(--heat-soft)] text-[var(--ink-primary)]'
-										: 'border-[var(--border-medium)] bg-[var(--bg-plate)] text-[var(--ink-secondary)] hover:bg-[var(--bg-plate-subtle)] hover:text-[var(--ink-primary)]'}"
+									onkeydown={(e) => e.key === 'Enter' && (activeZoneId = z.id)}
 								>
-									<span
-										class="inline-flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[11px] font-extrabold {activeZoneId ===
-										z.id
-											? 'bg-[var(--heat-primary)] text-white'
-											: 'bg-[var(--bg-shell)] text-white'}"
+									{#if isAct}
+										<circle cx={z.cx} cy={z.cy} r="20" fill={z.colorVar} fill-opacity="0.32" />
+									{/if}
+									<circle
+										cx={z.cx}
+										cy={z.cy}
+										r="13"
+										fill={isAct ? z.colorVar : 'var(--bg-shell)'}
+										stroke="#ffffff"
+										stroke-width="2.2"
+									/>
+									<text
+										x={z.cx}
+										y={z.cy + 4.5}
+										text-anchor="middle"
+										font-size="12"
+										font-weight="800"
+										fill="#ffffff"
+										font-family="JetBrains Mono, monospace"
 									>
 										{z.id}
-									</span>
-									<span class="truncate text-xs font-bold">{z.short}</span>
-								</button>
+									</text>
+								</g>
 							{/each}
-						</div>
+						</svg>
+					</div>
+
+					<!-- Right 5 cols: All 4 Concise Zones Visible at Once (Hover/Click Synced with Cutaway) -->
+					<div class="flex flex-col gap-2.5 lg:col-span-5">
+						{#each ZONES as z}
+							{@const isAct = activeZoneId === z.id}
+							<button
+								type="button"
+								onmouseenter={() => (activeZoneId = z.id)}
+								onclick={() => (activeZoneId = z.id)}
+								class="flex items-start gap-3 border-2 px-3.5 py-3 text-left transition {isAct
+									? 'bg-[var(--bg-plate)]'
+									: 'border-[var(--border-medium)] bg-[var(--bg-plate)] opacity-80 hover:opacity-100'}"
+								style={isAct ? `border-color: ${z.colorVar}; background-color: ${z.softVar};` : undefined}
+							>
+								<span
+									class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center font-mono text-xs font-extrabold text-white"
+									style="background-color: {isAct ? z.colorVar : 'var(--bg-shell)'};"
+								>
+									{z.id}
+								</span>
+								<div class="min-w-0 flex-1">
+									<div class="flex items-center justify-between gap-2">
+										<span
+											class="text-[13px] font-bold leading-snug"
+											style={isAct ? `color: ${z.inkVar};` : 'color: var(--ink-primary);'}
+										>
+											{z.title}
+										</span>
+										<span class="shrink-0 font-mono text-[10px] font-bold text-[var(--ink-muted)]">
+											{z.tag}
+										</span>
+									</div>
+									<p class="mt-1 text-xs leading-snug text-[var(--ink-secondary)]">
+										{z.summary}
+									</p>
+								</div>
+							</button>
+						{/each}
 					</div>
 				</div>
 			{/if}
