@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { computeH2ProductionSweeps, computeSensitivityCurves, simulatePlant } from './engine';
+import {
+	computeH2PartialDependence,
+	computeH2ProductionSweeps,
+	computeH2Tornado,
+	computeSensitivityCurves,
+	simulatePlant
+} from './engine';
 import { buildStyledExcelBuffer } from './exportExcel';
 import { DEFAULT_PARAMS } from './thermo';
 
@@ -80,6 +86,34 @@ describe('SMR Plant Thermodynamic Engine Parity with BEEYQ.py', () => {
 		expect(byKey.P_SMR.points.at(-1)!.H2_kmol_h).toBeLessThan(byKey.P_SMR.points[0].H2_kmol_h);
 		// Higher eta_rad lowers specific CO2 while keeping H2 constant
 		expect(byKey.eta_rad.points.at(-1)!.specific_CO2).toBeLessThan(byKey.eta_rad.points[0].specific_CO2);
+	});
+
+	it('computes sorted 6-variable Tornado sensitivity and Partial Dependence (PDP/ICE)', () => {
+		const tornadoH2 = computeH2Tornado(DEFAULT_PARAMS, 'pct15', 'H2_kmol_h');
+		expect(tornadoH2).toHaveLength(6);
+		for (let i = 1; i < tornadoH2.length; i++) {
+			expect(tornadoH2[i - 1].span).toBeGreaterThanOrEqual(tornadoH2[i].span);
+		}
+		const pBar = tornadoH2.find((b) => b.key === 'P_SMR')!;
+		expect(pBar.isInverse).toBe(true);
+		const radBarH2 = tornadoH2.find((b) => b.key === 'eta_rad')!;
+		expect(radBarH2.span).toBeCloseTo(0, 6);
+
+		const tornadoEta = computeH2Tornado(DEFAULT_PARAMS, 'pct15', 'eta_LHV_pct');
+		const radBarEta = tornadoEta.find((b) => b.key === 'eta_rad')!;
+		expect(radBarEta.span).toBeGreaterThan(2);
+
+		const pdp = computeH2PartialDependence(DEFAULT_PARAMS, 'H2_kmol_h', 15, 14);
+		expect(pdp).toHaveLength(6);
+		for (const series of pdp) {
+			expect(series.points).toHaveLength(15);
+			expect(series.points[0].iceValues).toHaveLength(14);
+			expect(Number.isFinite(series.globalMean)).toBe(true);
+		}
+		const pdpP = pdp.find((s) => s.key === 'P_SMR')!;
+		expect(pdpP.points.at(-1)!.pdpMean).toBeLessThan(pdpP.points[0].pdpMean);
+		const pdpT = pdp.find((s) => s.key === 'T_SMR')!;
+		expect(pdpT.points.at(-1)!.pdpMean).toBeGreaterThan(pdpT.points[0].pdpMean);
 	});
 
 	it('generates a styled .xlsx workbook with native DrawingML shapes and live formulas', async () => {

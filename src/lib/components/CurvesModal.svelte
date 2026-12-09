@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Activity, Flame, RotateCcw, TrendingUp, X } from 'lucide-svelte';
+	import { Activity, BarChart3, Flame, RotateCcw, TrendingUp, X } from 'lucide-svelte';
 	import { computeH2ProductionSweeps } from '$lib/sim/engine';
 	import type {
 		H2ProductionSweep,
@@ -9,6 +9,7 @@
 		SimulationResult
 	} from '$lib/sim/types';
 	import SensitivityCharts from './SensitivityCharts.svelte';
+	import TornadoPdpCharts from './TornadoPdpCharts.svelte';
 
 	let {
 		sim,
@@ -24,7 +25,7 @@
 		onClose: () => void;
 	} = $props();
 
-	let viewMode = $state<'all' | 'r101' | 'h2'>('all');
+	let viewMode = $state<'all' | 'global' | 'h2' | 'r101'>('all');
 	let hoverMap = $state<Partial<Record<H2SweepParamKey, number>>>({});
 
 	let h2Sweeps = $derived(sim.valid ? computeH2ProductionSweeps(params) : []);
@@ -151,28 +152,29 @@
 		style="box-shadow: var(--shadow-modal);"
 	>
 		<!-- Architectural Header -->
-		<div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--border-strong)] bg-[var(--bg-shell)] px-5 py-3 text-white">
-			<div class="flex flex-wrap items-center gap-3">
+		<div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border-strong)] bg-[var(--bg-shell)] px-4 py-2.5 text-white">
+			<div class="flex flex-wrap items-center gap-2.5">
 				<div class="flex items-center gap-2">
 					<span class="inline-flex h-6 items-center bg-[var(--h2-primary)] px-2 font-mono text-[11px] font-extrabold tracking-wider text-white">
 						CURVAS
 					</span>
 					<h2 class="text-sm font-bold uppercase tracking-wider text-white">
-						Conversiones R-101 y Producción H₂
+						Curvas H₂ y R-101
 					</h2>
 				</div>
 
 				<div class="hidden items-center gap-1 md:flex">
 					{#each [
 						{ id: 'all' as const, label: 'Vista completa', icon: Activity },
-						{ id: 'r101' as const, label: 'R-101 (T y P)', icon: Flame },
-						{ id: 'h2' as const, label: 'Producción H₂ (6 vars.)', icon: TrendingUp }
+						{ id: 'global' as const, label: 'Tornado y PDP', icon: BarChart3 },
+						{ id: 'h2' as const, label: '6 Variables H₂', icon: TrendingUp },
+						{ id: 'r101' as const, label: 'R-101 (T y P)', icon: Flame }
 					] as item}
 						{@const Icon = item.icon}
 						<button
 							type="button"
 							onclick={() => (viewMode = item.id)}
-							class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition {viewMode ===
+							class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold transition {viewMode ===
 							item.id
 								? 'bg-white text-[var(--bg-shell)]'
 								: 'text-[var(--ink-on-shell-muted)] hover:bg-[var(--bg-shell-elevated)] hover:text-white'}"
@@ -185,22 +187,6 @@
 			</div>
 
 			<div class="flex items-center gap-2">
-				{#if sim.valid}
-					<div class="hidden items-center gap-3 border border-[var(--bg-shell-border)] bg-[var(--bg-shell-elevated)] px-3 py-1 text-[11px] xl:flex">
-						<span class="num font-bold text-[var(--h2-on-shell)]">
-							H₂ {sim.kpis.H2_kmol_h.toFixed(1)} kmol/h
-						</span>
-						<span class="text-[var(--bg-shell-border)]">|</span>
-						<span class="num font-semibold text-white">
-							X_CH₄ {sim.kpis.conv_CH4_SMR_pct.toFixed(1)}%
-						</span>
-						<span class="text-[var(--bg-shell-border)]">|</span>
-						<span class="num font-semibold text-white">
-							η_LHV {sim.kpis.eta_global_LHV_pct.toFixed(1)}%
-						</span>
-					</div>
-				{/if}
-
 				<button
 					type="button"
 					onclick={onResetParams}
@@ -227,8 +213,9 @@
 		<div class="flex gap-1 overflow-x-auto border-b border-[var(--border-subtle)] bg-[var(--bg-plate-subtle)] px-4 py-2 md:hidden">
 			{#each [
 				{ id: 'all' as const, label: 'Vista completa' },
-				{ id: 'r101' as const, label: 'R-101 (T y P)' },
-				{ id: 'h2' as const, label: 'Producción H₂' }
+				{ id: 'global' as const, label: 'Tornado y PDP' },
+				{ id: 'h2' as const, label: '6 Variables H₂' },
+				{ id: 'r101' as const, label: 'R-101 (T y P)' }
 			] as item}
 				<button
 					type="button"
@@ -249,39 +236,39 @@
 					{sim.error}
 				</div>
 			{:else}
-				<!-- SECTION 1: R-101 Conversions vs Temperature & Pressure -->
-				{#if viewMode === 'all' || viewMode === 'r101'}
-					<section aria-label="Comportamiento de conversiones en R-101">
+				<!-- SECTION 1 (HERO FIRST): Global Tornado + Partial Dependence Plot -->
+				{#if viewMode === 'all' || viewMode === 'global'}
+					<section aria-label="Sensibilidad global: diagrama de tornado y dependencia parcial">
 						<div class="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
 							<div>
 								<h3 class="text-sm font-bold uppercase tracking-wider text-[var(--ink-primary)]">
-									1. Comportamiento de Conversiones y Composición en R-101 (T y P)
+									1. Sensibilidad Global (6 Variables) — Tornado y Dependencia Parcial (PDP)
 								</h3>
 								<p class="mt-0.5 text-xs text-[var(--ink-muted)]">
-									Equilibrio acoplado SMR + WGS · Haz clic en cualquier punto para fijar T o P en la planta
+									Ranking unificado de impacto sobre la planta y efecto marginal promedio sobre 14 escenarios operativos
 								</p>
 							</div>
-							<span class="num border border-[var(--border-medium)] bg-[var(--bg-plate)] px-2.5 py-0.5 text-xs font-bold text-[var(--heat-ink)]">
-								Punto actual: {params.T_SMR.toFixed(0)} °C · {params.P_SMR.toFixed(1)} bar · CH₄ {sim.kpis.conv_CH4_SMR_pct.toFixed(1)}%
+							<span class="num border border-[var(--border-medium)] bg-[var(--bg-plate)] px-2.5 py-0.5 text-xs font-bold text-[var(--h2-ink)]">
+								Caso actual: H₂ {sim.kpis.H2_kmol_h.toFixed(1)} kmol/h · η_LHV {sim.kpis.eta_global_LHV_pct.toFixed(1)}%
 							</span>
 						</div>
 
-						<SensitivityCharts
+						<TornadoPdpCharts
 							{sim}
 							{params}
-							onSelectT={(t) => onUpdateParam('T_SMR', t)}
-							onSelectP={(p) => onUpdateParam('P_SMR', p)}
+							expanded={viewMode === 'global'}
+							{onUpdateParam}
 						/>
 					</section>
 				{/if}
 
-				<!-- SECTION 2: Plant-Wide H2 Production vs Key Independent Variables -->
+				<!-- SECTION 2: Specific Plant-Wide H2 Production Curves (6 Independent Variables) -->
 				{#if viewMode === 'all' || viewMode === 'h2'}
 					<section aria-label="Producción de hidrógeno frente a variables independientes">
 						<div class="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
 							<div>
 								<h3 class="text-sm font-bold uppercase tracking-wider text-[var(--ink-primary)]">
-									2. Producción de Hidrógeno (S8) según Variables Independientes Clave
+									2. Curvas Específicas de Producción de Hidrógeno (6 Variables)
 								</h3>
 								<p class="mt-0.5 text-xs text-[var(--ink-muted)]">
 									Barrido completo de los 7 equipos · Línea sólida verde = H₂ [kmol/h] · Línea punteada = variable acoplada · Clic para aplicar
@@ -487,6 +474,32 @@
 								</div>
 							{/each}
 						</div>
+					</section>
+				{/if}
+
+				<!-- SECTION 3: Specific R-101 Conversions vs Temperature & Pressure -->
+				{#if viewMode === 'all' || viewMode === 'r101'}
+					<section aria-label="Comportamiento de conversiones en R-101">
+						<div class="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+							<div>
+								<h3 class="text-sm font-bold uppercase tracking-wider text-[var(--ink-primary)]">
+									3. Comportamiento de Conversiones y Composición en R-101 (T y P)
+								</h3>
+								<p class="mt-0.5 text-xs text-[var(--ink-muted)]">
+									Equilibrio acoplado SMR + WGS · Haz clic en cualquier punto para fijar T o P en la planta
+								</p>
+							</div>
+							<span class="num border border-[var(--border-medium)] bg-[var(--bg-plate)] px-2.5 py-0.5 text-xs font-bold text-[var(--heat-ink)]">
+								Punto actual: {params.T_SMR.toFixed(0)} °C · {params.P_SMR.toFixed(1)} bar · CH₄ {sim.kpis.conv_CH4_SMR_pct.toFixed(1)}%
+							</span>
+						</div>
+
+						<SensitivityCharts
+							{sim}
+							{params}
+							onSelectT={(t) => onUpdateParam('T_SMR', t)}
+							onSelectP={(p) => onUpdateParam('P_SMR', p)}
+						/>
 					</section>
 				{/if}
 			{/if}

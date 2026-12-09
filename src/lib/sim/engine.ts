@@ -16,6 +16,8 @@ import {
 	type H2SweepParamKey,
 	type H2SweepPoint,
 	type MainStreamId,
+	type PdpPoint,
+	type PdpVariableSeries,
 	type PlantParams,
 	type ReformerResult,
 	type SensitivityResult,
@@ -25,6 +27,9 @@ import {
 	type SpeciesRecord,
 	type StreamData,
 	type StreamId,
+	type TornadoBarItem,
+	type TornadoMetric,
+	type TornadoRangeMode,
 	type UnitResults
 } from './types';
 
@@ -634,128 +639,159 @@ export function computeSensitivityCurves(
 	};
 }
 
+interface SweepSpec {
+	key: H2SweepParamKey;
+	title: string;
+	shortLabel: string;
+	axisLabel: string;
+	unit: string;
+	min: number;
+	max: number;
+	pdpMin: number;
+	pdpMax: number;
+	steps: number;
+	displayScale: number;
+	decimals: number;
+	colorVar: string;
+	secondaryMetric: 'eta' | 'Q_horno' | 'F_S10' | 'CO2';
+	secondaryLabel: string;
+	secondaryUnit: string;
+	insight: string;
+}
+
+const H2_SWEEP_SPECS: readonly SweepSpec[] = [
+	{
+		key: 'T_SMR',
+		title: 'Temperatura R-101',
+		shortLabel: 'T_SMR',
+		axisLabel: 'Temperatura de salida R-101 [°C]',
+		unit: '°C',
+		min: 700,
+		max: 950,
+		pdpMin: 700,
+		pdpMax: 950,
+		steps: 25,
+		displayScale: 1,
+		decimals: 0,
+		colorVar: 'var(--pipe-heat)',
+		secondaryMetric: 'eta',
+		secondaryLabel: 'Eficiencia LHV',
+		secondaryUnit: '%',
+		insight:
+			'Mayor temperatura desplaza el equilibrio endotérmico elevando H₂, pero incrementa la carga radiante del horno.'
+	},
+	{
+		key: 'P_SMR',
+		title: 'Presión R-101',
+		shortLabel: 'P_SMR',
+		axisLabel: 'Presión de operación R-101 [bar]',
+		unit: 'bar',
+		min: 15,
+		max: 40,
+		pdpMin: 15,
+		pdpMax: 40,
+		steps: 25,
+		displayScale: 1,
+		decimals: 1,
+		colorVar: 'var(--pipe-cobalt)',
+		secondaryMetric: 'eta',
+		secondaryLabel: 'Eficiencia LHV',
+		secondaryUnit: '%',
+		insight:
+			'Mayor presión penaliza la conversión de CH₄ y la producción de H₂ por expansión molar (2 → 4 mol).'
+	},
+	{
+		key: 'SC',
+		title: 'Relación Vapor / Carbono',
+		shortLabel: 'S/C',
+		axisLabel: 'Relación molar S/C [mol H₂O / mol C]',
+		unit: '',
+		min: 2.5,
+		max: 4.0,
+		pdpMin: 2.5,
+		pdpMax: 4.0,
+		steps: 15,
+		displayScale: 1,
+		decimals: 2,
+		colorVar: 'var(--pipe-steam)',
+		secondaryMetric: 'Q_horno',
+		secondaryLabel: 'Horno F-101',
+		secondaryUnit: 'MW',
+		insight:
+			'Exceso de vapor favorece el reformado y evita coque, aumentando H₂ a costa de mayor consumo energético.'
+	},
+	{
+		key: 'eta_PSA',
+		title: 'Recuperación PSA-101',
+		shortLabel: 'η_PSA',
+		axisLabel: 'Recuperación de H₂ en PSA [%]',
+		unit: '%',
+		min: 0.75,
+		max: 0.92,
+		pdpMin: 0.75,
+		pdpMax: 0.92,
+		steps: 17,
+		displayScale: 100,
+		decimals: 0,
+		colorVar: 'var(--pipe-h2)',
+		secondaryMetric: 'F_S10',
+		secondaryLabel: 'GN Trim S10',
+		secondaryUnit: 'kmol/h',
+		insight:
+			'Aumentar η_PSA eleva H₂ directamente, pero reduce el poder calorífico del gas cola S9 y exige más GN trim S10.'
+	},
+	{
+		key: 'F_GN',
+		title: 'Gas Natural Feed (S1)',
+		shortLabel: 'F_GN',
+		axisLabel: 'Flujo molar de gas natural S1 [kmol/h]',
+		unit: 'kmol/h',
+		min: 20,
+		max: 500,
+		pdpMin: 50,
+		pdpMax: 150,
+		steps: 24,
+		displayScale: 1,
+		decimals: 0,
+		colorVar: 'var(--pipe-amber)',
+		secondaryMetric: 'Q_horno',
+		secondaryLabel: 'Horno F-101',
+		secondaryUnit: 'MW',
+		insight:
+			'Escalamiento proporcional de capacidad: H₂ y carga térmica crecen linealmente conservando conversiones e intensidad específica.'
+	},
+	{
+		key: 'eta_rad',
+		title: 'Eficiencia Radiante Horno',
+		shortLabel: 'η_rad',
+		axisLabel: 'Eficiencia radiante F-101 [%]',
+		unit: '%',
+		min: 0.4,
+		max: 0.65,
+		pdpMin: 0.4,
+		pdpMax: 0.65,
+		steps: 25,
+		displayScale: 100,
+		decimals: 0,
+		colorVar: 'var(--pipe-fuel)',
+		secondaryMetric: 'CO2',
+		secondaryLabel: 'CO₂ Espec.',
+		secondaryUnit: 'kg/kg',
+		insight:
+			'Mejorar transferencia radiante mantiene H₂ constante mientras reduce combustible S10, aumenta η_LHV y recorta emisiones de CO₂.'
+	}
+];
+
+function extractMetric(res: SimulationResult, metric: TornadoMetric): number {
+	return metric === 'H2_kmol_h' ? res.kpis.H2_kmol_h : res.kpis.eta_global_LHV_pct;
+}
+
 /**
  * Barridos paramétricos completos de planta: producción de H₂ (S8) y desempeño energético
  * variando las variables independientes más importantes del sistema.
  */
 export function computeH2ProductionSweeps(baseParams: PlantParams): H2ProductionSweep[] {
-	interface SweepSpec {
-		key: H2SweepParamKey;
-		title: string;
-		shortLabel: string;
-		axisLabel: string;
-		unit: string;
-		min: number;
-		max: number;
-		steps: number;
-		displayScale: number;
-		decimals: number;
-		secondaryMetric: 'eta' | 'Q_horno' | 'F_S10' | 'CO2';
-		secondaryLabel: string;
-		secondaryUnit: string;
-		insight: string;
-	}
-
-	const specs: SweepSpec[] = [
-		{
-			key: 'T_SMR',
-			title: 'Temperatura R-101',
-			shortLabel: 'T_SMR',
-			axisLabel: 'Temperatura de salida R-101 [°C]',
-			unit: '°C',
-			min: 700,
-			max: 950,
-			steps: 25,
-			displayScale: 1,
-			decimals: 0,
-			secondaryMetric: 'eta',
-			secondaryLabel: 'Eficiencia LHV',
-			secondaryUnit: '%',
-			insight: 'Mayor temperatura desplaza el equilibrio endotérmico elevando H₂, pero incrementa la carga radiante del horno.'
-		},
-		{
-			key: 'P_SMR',
-			title: 'Presión R-101',
-			shortLabel: 'P_SMR',
-			axisLabel: 'Presión de operación R-101 [bar]',
-			unit: 'bar',
-			min: 15,
-			max: 40,
-			steps: 25,
-			displayScale: 1,
-			decimals: 1,
-			secondaryMetric: 'eta',
-			secondaryLabel: 'Eficiencia LHV',
-			secondaryUnit: '%',
-			insight: 'Mayor presión penaliza la conversión de CH₄ y la producción de H₂ por expansión molar (2 → 4 mol).'
-		},
-		{
-			key: 'SC',
-			title: 'Relación Vapor / Carbono',
-			shortLabel: 'S/C',
-			axisLabel: 'Relación molar S/C [mol H₂O / mol C]',
-			unit: '',
-			min: 2.5,
-			max: 4.0,
-			steps: 15,
-			displayScale: 1,
-			decimals: 2,
-			secondaryMetric: 'Q_horno',
-			secondaryLabel: 'Horno F-101',
-			secondaryUnit: 'MW',
-			insight: 'Exceso de vapor favorece el reformado y evita coque, aumentando H₂ a costa de mayor consumo energético.'
-		},
-		{
-			key: 'eta_PSA',
-			title: 'Recuperación PSA-101',
-			shortLabel: 'η_PSA',
-			axisLabel: 'Recuperación de H₂ en PSA [%]',
-			unit: '%',
-			min: 0.75,
-			max: 0.92,
-			steps: 17,
-			displayScale: 100,
-			decimals: 0,
-			secondaryMetric: 'F_S10',
-			secondaryLabel: 'GN Trim S10',
-			secondaryUnit: 'kmol/h',
-			insight: 'Aumentar η_PSA eleva H₂ directamente, pero reduce el poder calorífico del gas cola S9 y exige más GN trim S10.'
-		},
-		{
-			key: 'F_GN',
-			title: 'Alimentación Gas Natural (S1)',
-			shortLabel: 'F_GN',
-			axisLabel: 'Flujo molar de gas natural S1 [kmol/h]',
-			unit: 'kmol/h',
-			min: 20,
-			max: 500,
-			steps: 24,
-			displayScale: 1,
-			decimals: 0,
-			secondaryMetric: 'Q_horno',
-			secondaryLabel: 'Horno F-101',
-			secondaryUnit: 'MW',
-			insight: 'Escalamiento proporcional de capacidad: H₂ y carga térmica crecen linealmente conservando conversiones e intensidad específica.'
-		},
-		{
-			key: 'eta_rad',
-			title: 'Eficiencia Radiante Horno',
-			shortLabel: 'η_rad',
-			axisLabel: 'Eficiencia radiante F-101 [%]',
-			unit: '%',
-			min: 0.4,
-			max: 0.65,
-			steps: 25,
-			displayScale: 100,
-			decimals: 0,
-			secondaryMetric: 'CO2',
-			secondaryLabel: 'CO₂ Espec.',
-			secondaryUnit: 'kg/kg',
-			insight: 'Mejorar transferencia radiante mantiene H₂ constante mientras reduce combustible S10, aumenta η_LHV y recorta emisiones de CO₂.'
-		}
-	];
-
-	return specs.map((spec) => {
+	return H2_SWEEP_SPECS.map((spec) => {
 		const points: H2SweepPoint[] = [];
 		for (let i = 0; i <= spec.steps; i++) {
 			const x = spec.min + ((spec.max - spec.min) * i) / spec.steps;
@@ -788,6 +824,160 @@ export function computeH2ProductionSweeps(baseParams: PlantParams): H2Production
 			secondaryLabel: spec.secondaryLabel,
 			secondaryUnit: spec.secondaryUnit,
 			insight: spec.insight,
+			points
+		};
+	});
+}
+
+/**
+ * Diagrama de Tornado: reúne las 6 variables independientes en un solo análisis de sensibilidad
+ * ordenado de mayor a menor impacto alrededor del punto de operación actual.
+ */
+export function computeH2Tornado(
+	baseParams: PlantParams,
+	mode: TornadoRangeMode = 'pct15',
+	metric: TornadoMetric = 'H2_kmol_h'
+): TornadoBarItem[] {
+	const baseRes = simulatePlant(baseParams);
+	if (!baseRes.valid) return [];
+	const yBase = extractMetric(baseRes, metric);
+
+	const items: TornadoBarItem[] = H2_SWEEP_SPECS.map((spec) => {
+		const xBase = baseParams[spec.key];
+		const xLow =
+			mode === 'pct15' ? clip(xBase * 0.85, spec.min, spec.max) : spec.pdpMin;
+		const xHigh =
+			mode === 'pct15' ? clip(xBase * 1.15, spec.min, spec.max) : spec.pdpMax;
+
+		const resLow = simulatePlant({ ...baseParams, [spec.key]: xLow });
+		const resHigh = simulatePlant({ ...baseParams, [spec.key]: xHigh });
+		const yLow = resLow.valid ? extractMetric(resLow, metric) : yBase;
+		const yHigh = resHigh.valid ? extractMetric(resHigh, metric) : yBase;
+
+		return {
+			key: spec.key,
+			title: spec.title,
+			shortLabel: spec.shortLabel,
+			unit: spec.unit,
+			displayScale: spec.displayScale,
+			decimals: spec.decimals,
+			xBase,
+			xLow,
+			xHigh,
+			yBase,
+			yLow,
+			yHigh,
+			deltaLow: yLow - yBase,
+			deltaHigh: yHigh - yBase,
+			span: Math.abs(yHigh - yLow),
+			isInverse: yLow > yHigh + 1e-6
+		};
+	});
+
+	items.sort((a, b) => b.span - a.span);
+	return items;
+}
+
+/** Secuencia determinista de Halton en base prima para muestreo quasi-aleatorio uniforme del espacio operativo. */
+function halton(index: number, base: number): number {
+	let f = 1;
+	let r = 0;
+	let i = index;
+	while (i > 0) {
+		f /= base;
+		r += f * (i % base);
+		i = Math.floor(i / base);
+	}
+	return r;
+}
+
+/**
+ * Gráfico de Dependencia Parcial (PDP) + curvas ICE (Individual Conditional Expectation)
+ * marginalizando sobre N escenarios de operación del resto de variables (Friedman, 2001).
+ */
+export function computeH2PartialDependence(
+	baseParams: PlantParams,
+	metric: TornadoMetric = 'H2_kmol_h',
+	gridCount = 15,
+	sampleCount = 14
+): PdpVariableSeries[] {
+	const primes = [2, 3, 5, 7, 11, 13];
+	const bgSamples: PlantParams[] = [];
+
+	for (let s = 1; s <= sampleCount; s++) {
+		const sample: PlantParams = { ...baseParams };
+		for (let d = 0; d < H2_SWEEP_SPECS.length; d++) {
+			const sp = H2_SWEEP_SPECS[d];
+			const u = halton(s, primes[d]);
+			sample[sp.key] = sp.pdpMin + u * (sp.pdpMax - sp.pdpMin);
+		}
+		bgSamples.push(sample);
+	}
+
+	return H2_SWEEP_SPECS.map((spec) => {
+		const rawPoints: Omit<PdpPoint, 'pdpCentered'>[] = [];
+		let meanSum = 0;
+
+		for (let i = 0; i < gridCount; i++) {
+			const u = gridCount > 1 ? i / (gridCount - 1) : 0;
+			const x = spec.pdpMin + u * (spec.pdpMax - spec.pdpMin);
+
+			const iceValues: number[] = [];
+			let iceSum = 0;
+			let iceMin = Infinity;
+			let iceMax = -Infinity;
+
+			for (let s = 0; s < bgSamples.length; s++) {
+				const res = simulatePlant({ ...bgSamples[s], [spec.key]: x });
+				if (res.valid) {
+					const val = extractMetric(res, metric);
+					iceValues.push(val);
+					iceSum += val;
+					if (val < iceMin) iceMin = val;
+					if (val > iceMax) iceMax = val;
+				}
+			}
+
+			const pdpMean = iceValues.length > 0 ? iceSum / iceValues.length : 0;
+			meanSum += pdpMean;
+
+			const curRes = simulatePlant({ ...baseParams, [spec.key]: x });
+			const currentCurveVal = curRes.valid ? extractMetric(curRes, metric) : pdpMean;
+
+			rawPoints.push({
+				x,
+				u,
+				pdpMean,
+				iceMin: Number.isFinite(iceMin) ? iceMin : pdpMean,
+				iceMax: Number.isFinite(iceMax) ? iceMax : pdpMean,
+				iceValues,
+				currentCurveVal
+			});
+		}
+
+		const globalMean = rawPoints.length > 0 ? meanSum / rawPoints.length : 0;
+		const points: PdpPoint[] = rawPoints.map((p) => ({
+			...p,
+			pdpCentered: p.pdpMean - globalMean
+		}));
+
+		const currentVal = baseParams[spec.key];
+		const currentU = clip((currentVal - spec.pdpMin) / (spec.pdpMax - spec.pdpMin), 0, 1);
+
+		return {
+			key: spec.key,
+			title: spec.title,
+			shortLabel: spec.shortLabel,
+			axisLabel: spec.axisLabel,
+			unit: spec.unit,
+			min: spec.pdpMin,
+			max: spec.pdpMax,
+			currentVal,
+			currentU,
+			displayScale: spec.displayScale,
+			decimals: spec.decimals,
+			colorVar: spec.colorVar,
+			globalMean,
 			points
 		};
 	});

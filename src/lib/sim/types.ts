@@ -238,6 +238,56 @@ export interface H2ProductionSweep {
 	points: H2SweepPoint[];
 }
 
+export type TornadoRangeMode = 'pct15' | 'full';
+export type TornadoMetric = 'H2_kmol_h' | 'eta_LHV_pct';
+
+export interface TornadoBarItem {
+	key: H2SweepParamKey;
+	title: string;
+	shortLabel: string;
+	unit: string;
+	displayScale: number;
+	decimals: number;
+	xBase: number;
+	xLow: number;
+	xHigh: number;
+	yBase: number;
+	yLow: number;
+	yHigh: number;
+	deltaLow: number;
+	deltaHigh: number;
+	span: number;
+	isInverse: boolean;
+}
+
+export interface PdpPoint {
+	x: number;
+	u: number; // normalized [0, 1] along parameter range
+	pdpMean: number;
+	pdpCentered: number;
+	iceMin: number;
+	iceMax: number;
+	iceValues: number[];
+	currentCurveVal: number;
+}
+
+export interface PdpVariableSeries {
+	key: H2SweepParamKey;
+	title: string;
+	shortLabel: string;
+	axisLabel: string;
+	unit: string;
+	min: number;
+	max: number;
+	currentVal: number;
+	currentU: number;
+	displayScale: number;
+	decimals: number;
+	colorVar: string;
+	globalMean: number;
+	points: PdpPoint[];
+}
+
 export interface SelectionTarget {
 	kind: 'equipment' | 'stream';
 	id: EquipmentId | StreamId;
