@@ -89,6 +89,8 @@
 			else if (analyticsOpen) analyticsOpen = false;
 			else if (selection) selection = null;
 			else if (variablesOpen) variablesOpen = false;
+		} else if (qrOpen || reactorOpen || curvesOpen || analyticsOpen) {
+			return;
 		} else if (e.key === '0') {
 			pfdRef?.resetView();
 		} else if (e.key >= '1' && e.key <= '7') {
